@@ -1,0 +1,102 @@
+# NutriWeek — локальный запуск полного стека.
+#
+# Важно: docker на машине разработки недоступен, поэтому compose-файл написан по
+# проверенным значениям env из apps/api/src/common/config/env.ts, но НЕ проверен
+# командой `docker compose up`. Статус проверки зафиксирован в BUILD_STATUS.md.
+#
+# Запуск:
+#   docker compose up --build db api web
+#   миграции: docker compose run --rm api node ./node_modules/prisma/build/index.js migrate deploy
+#   сид:      docker compose run --rm api pnpm --filter @nutriweek/api run db:seed
+#   бот (только при наличии TELEGRAM_BOT_TOKEN): docker compose --profile bot up --build
+name: nutriweek
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: nutriweek
+      POSTGRES_PASSWORD: nutriweek_dev_pw
+      POSTGRES_DB: nutriweek_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - nutriweek_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nutriweek -d nutriweek_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      NODE_ENV: production
+      APP_NAME: NutriWeek API
+      API_HOST: 0.0.0.0
+      API_PORT: "3001"
+      API_PUBLIC_URL: http://localhost:3001
+      WEB_ORIGIN: http://localhost:3000
+      CORS_ORIGINS: http://localhost:3000
+      DATABASE_URL: postgresql://nutriweek:nutriweek_dev_pw@db:5432/nutriweek_dev
+      DATABASE_SSL: "false"
+      # Значение берётся из .env (--env-file .env или переменное окружение оболочки).
+      # Без SESSION_SECRET длиной >= 32 символов API отказывается стартовать.
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET обязателен (не короче 32 символов)}
+      # В docker веб и API на разных origin: cookie остаются first-party только если
+      # браузер идёт через веб (rewrite Next), поэтому COOKIE_SECURE=false до HTTPS.
+      COOKIE_SECURE: "false"
+      TRUST_PROXY: "false"
+      RATE_LIMIT_ENABLED: "true"
+      LOG_LEVEL: info
+      RETAILER_SYNC_ENABLED: "false"
+      ALLOW_DEMO_CATALOG: "true"
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    environment:
+      NODE_ENV: production
+      # Внутри сети compose API доступен по имени сервиса, не по localhost.
+      API_ORIGIN: http://api:3001
+      API_INTERNAL_BASE_URL: http://api:3001/api/v1
+      NEXT_PUBLIC_API_BASE_PATH: /api/v1
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+  # Бот поднимается только явно (--profile bot) и только при наличии токена:
+  # без TELEGRAM_BOT_TOKEN он завершается с явной ошибкой, не имитируя работу.
+  bot:
+    profiles: ["bot"]
+    build:
+      context: .
+      dockerfile: Dockerfile.bot
+    environment:
+      NODE_ENV: production
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?TELEGRAM_BOT_TOKEN обязателен для профиля bot}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:?TELEGRAM_BOT_USERNAME обязателен для профиля bot}
+      API_BASE_URL: http://api:3001/api/v1
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN обязателен для профиля bot}
+    depends_on:
+      - api
+
+volumes:
+  nutriweek_db:

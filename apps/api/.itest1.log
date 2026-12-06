@@ -1,0 +1,160 @@
+﻿
+ RUN  v5.1.2 C:/Projects/nutriweek/apps/api
+
+pnpm.cmd : Loaded Prisma config from prisma.config.ts.
+At line:1 char:195
++ ... $env:PATH"; pnpm.cmd exec vitest run --config vitest.integration.conf ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Loaded Prisma c...isma.config.ts.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "nutriweek_test", schema "public" at "127.0.0.1:5432"
+
+3 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+ ❯ |api-integration| test/integration/auth.flow.test.ts (12 tests | 6 failed) 1005ms
+   ❯ auth flow (API + PostgreSQL) (12)
+     × GET /auth/csrf выдаёт токен и cookie nw_csrf 17ms
+     × POST /auth/register создаёт пользователя, сессию и согласия (201) 147ms
+     × POST /auth/register с уже занятым email — 409 CONFLICT 28ms
+     ✓ POST /auth/login: неверный пароль и неизвестный email дают одинаковый 401 82ms
+     ✓ POST без CSRF-заголовка при живой сессии — 403 36ms
+     ✓ GET /auth/session возвращает текущего пользователя по cookie 29ms
+     ✓ GET /auth/sessions помечает текущую сессию и позволяет отозвать чужую 63ms
+     × POST /auth/password/change отзывает остальные сессии и старые пароли 87ms
+     ✓ POST /auth/password/reset без SMTP — 404, отправка не имитируется 28ms
+     × POST /auth/logout отзывает сессию и очищает cookies 25ms
+     ✓ GET /auth/session без cookies — 401 UNAUTHORIZED 1ms
+     × несуществующая запись в audits не появляется после ошибок входа 37ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |api-integration| test/integration/auth.flow.test.ts > auth flow (API + PostgreSQL) > GET /auth/csrf выдаёт токе
+н и cookie nw_csrf
+AssertionError: expected 'Q-N2nUBNGMcngeVKeETwi55sIGIhxJwF' to have a length of 24 but got 32
+
+- Expected
++ Received
+
+- 24
++ 32
+
+ ❯ test/integration/auth.flow.test.ts:43:28
+     41|
+     42|     const body = response.body as { csrfToken: string };
+     43|     expect(body.csrfToken).toHaveLength(24);
+       |                            ^
+     44|
+     45|     const setCookie = response.headers['set-cookie'] as unknown as str…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  |api-integration| test/integration/auth.flow.test.ts > auth flow (API + PostgreSQL) > POST /auth/register создаё
+т пользователя, сессию и согласия (201)
+AssertionError: expected 'nw_session=fYfaKRn6picoLy9K34Ufar9lA9…' to match /samesite=strict/i
+
+- Expected:
+/samesite=strict/i
+
++ Received:
+"nw_session=fYfaKRn6picoLy9K34Ufar9lA9tHStvuiepGOh2cm9I; Max-Age=1209599; Path=/; Expires=Fri, 18 Dec 2026 04:51:07 GMT
+; HttpOnly; SameSite=Lax"
+
+ ❯ test/integration/auth.flow.test.ts:75:27
+     73|     expect(sessionCookie).toBeDefined();
+     74|     expect(sessionCookie).toMatch(/httponly/i);
+     75|     expect(sessionCookie).toMatch(/samesite=strict/i);
+       |                           ^
+     76|
+     77|     const stored = await app.prisma.user.findUnique({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  |api-integration| test/integration/auth.flow.test.ts > auth flow (API + PostgreSQL) > POST /auth/register с уже 
+занятым email — 409 CONFLICT
+Error: expected 201 "Created", got 409 "Conflict"
+ ❯ registerUser test/integration/helpers/test-app.ts:153:6
+    151|     .post(api('/auth/register'))
+    152|     .send({ email: input.email, password: input.password, displayName:…
+    153|     .expect(201);
+       |      ^
+    154|   absorbCookies(session, response);
+    155|   session.user = (response.body as { user?: AuthUserView }).user ?? nu…
+ ❯ test/integration/auth.flow.test.ts:97:26
+ ❯ Test._assertStatus ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:535:14
+ ❯ ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  |api-integration| test/integration/auth.flow.test.ts > auth flow (API + PostgreSQL) > POST /auth/password/change
+ отзывает остальные сессии и старые пароли
+Error: expected 200 "OK", got 201 "Created"
+ ❯ test/integration/auth.flow.test.ts:194:8
+    192|     const change = await postAuthed(app, primary, '/auth/password/chan…
+    193|       .send({ currentPassword: password, newPassword: 'New-Str0ng-Pass…
+    194|       .expect(200);
+       |        ^
+    195|     expect((change.body as { revokedSessions: number }).revokedSession…
+    196|
+ ❯ Test._assertStatus ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:535:14
+ ❯ ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  |api-integration| test/integration/auth.flow.test.ts > auth flow (API + PostgreSQL) > POST /auth/logout отзывает
+ сессию и очищает cookies
+Error: expected 201 "Created", got 404 "Not Found"
+ ❯ test/integration/auth.flow.test.ts:240:71
+    238|     });
+    239|
+    240|     const response = await deleteAuthed(app, session, '/auth/logout').…
+       |                                                                       ^
+    241|     expect(response.status).toBe(201);
+    242|
+ ❯ Test._assertStatus ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:535:14
+ ❯ ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  |api-integration| test/integration/auth.flow.test.ts > auth flow (API + PostgreSQL) > несуществующая запись в au
+dits не появляется после ошибок входа
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ test/integration/auth.flow.test.ts:257:82
+    255|     const failed = await login(app, { email: testEmail('ghost2'), pass…
+    256|     expect(failed.status).toBe(401);
+    257|     expect(await app.prisma.auditLog.count({ where: { action: 'auth.lo…
+       |                                                                                  ^
+    258|   });
+    259|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 6 passed (12)
+   Start at  11:51:05
+   Duration  3.50s (tests 52%, import 43%, transform 5%)
+

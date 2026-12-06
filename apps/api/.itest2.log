@@ -1,0 +1,25 @@
+﻿
+ RUN  v5.1.2 C:/Projects/nutriweek/apps/api
+
+pnpm.cmd : Loaded Prisma config from prisma.config.ts.
+At line:1 char:195
++ ... $env:PATH"; pnpm.cmd exec vitest run --config vitest.integration.conf ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Loaded Prisma c...isma.config.ts.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "nutriweek_test", schema "public" at "127.0.0.1:5432"
+
+3 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+ ✓ |api-integration| test/integration/auth.flow.test.ts (12 tests) 1412ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  12:08:20
+   Duration  4.62s (tests 53%, import 40%, transform 7%)
+

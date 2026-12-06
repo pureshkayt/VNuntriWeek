@@ -1,0 +1,44 @@
+{
+  "name": "@nutriweek/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./contracts": {
+      "types": "./src/contracts/index.ts",
+      "default": "./dist/contracts/index.js"
+    },
+    "./config": {
+      "types": "./src/config/index.ts",
+      "default": "./dist/config/index.js"
+    },
+    "./money": {
+      "types": "./src/money.ts",
+      "default": "./dist/money.js"
+    },
+    "./i18n": {
+      "types": "./src/i18n.ts",
+      "default": "./dist/i18n.js"
+    }
+  },
+  "scripts": {
+    "build": "node ./node_modules/typescript/bin/tsc -p tsconfig.build.json",
+    "typecheck": "node ./node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "lint": "node ./node_modules/eslint/bin/eslint.js . --max-warnings=0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "eslint": "^9.35.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

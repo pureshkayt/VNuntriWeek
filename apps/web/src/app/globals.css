@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #f6f8f7;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Единый стиль ссылок в навигации приложения */
+nav a {
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  text-decoration: none;
+}
+
+nav a[data-active='true'] {
+  background-color: #0f766e;
+  color: #ffffff;
+}
+
+nav a:not([data-active='true']):hover {
+  background-color: #e2e8f0;
+}

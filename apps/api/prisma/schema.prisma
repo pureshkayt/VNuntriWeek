@@ -1,0 +1,1080 @@
+// NutriWeek — схема PostgreSQL (Prisma).
+// Принципы:
+//  - Деньги хранятся целыми копейками (Int), массы — целыми граммами/мл (Int).
+//  - Цены и наличие — неизменяемые факты с флагом актуальности (история = все строки).
+//  - Вычисляемые величины (КБЖУ блюда, стоимость корзины) не денормализуются как источник истины,
+//    кроме явных кэшей с указанием источника и времени расчёта.
+//  - Soft-delete пользователей, каскадное удаление связанных данных.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+  runtime      = "nodejs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────────Enums───────────────────────────────
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum Sex {
+  MALE
+  FEMALE
+}
+
+enum ActivityLevel {
+  SEDENTARY
+  LIGHT
+  MODERATE
+  HIGH
+  ATHLETE
+}
+
+enum JobActivity {
+  SEDENTARY
+  MIXED
+  PHYSICAL
+}
+
+enum TrainingIntensity {
+  LOW
+  MODERATE
+  HIGH
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
+enum RecipeCategory {
+  BREAKFAST
+  SOUP
+  SALAD
+  MAIN
+  SIDE
+  SNACK
+  DESSERT
+  SAUCE
+  DRINK
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum UnitKind {
+  MASS
+  VOLUME
+  PIECE
+  OTHER
+}
+
+enum StorageClass {
+  FRESH_PRODUCE
+  DAIRY
+  MEAT_FISH
+  DRY_GOODS
+  FROZEN
+  CANNED
+  CONDIMENTS
+  OTHER
+}
+
+enum Confidence {
+  EXACT
+  ESTIMATED
+  UNKNOWN
+}
+
+enum SourceType {
+  DEMO
+  OFFICIAL_API
+  PARTNER_API
+  USER_IMPORT
+  MANUAL
+  DERIVED
+}
+
+enum AvailabilityStatus {
+  UNKNOWN
+  IN_STOCK
+  LOW_STOCK
+  OUT_OF_STOCK
+}
+
+enum RestrictionKind {
+  ALLERGY
+  INTOLERANCE
+  VEGETARIAN
+  VEGAN
+  RELIGIOUS
+  PERSONAL_EXCLUSION
+  MEDICAL
+}
+
+enum AllergenSeverity {
+  MILD
+  MODERATE
+  SEVERE
+}
+
+enum IngredientSentiment {
+  FAVOURITE
+  DISLIKED
+}
+
+enum PlanStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum BasketStatus {
+  COMPUTED
+  CONFIRMED
+  STALE
+  INFEASIBLE
+}
+
+enum JobKind {
+  RETAILER_SYNC
+  PRICE_REFRESH
+  PLAN_GENERATION
+  CATALOG_IMPORT
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum NotificationKind {
+  INFO
+  WARNING
+  ERROR
+  SUCCESS
+}
+
+// ───────────────────────────Аутентификация──────────────────────────
+
+model User {
+  id            String        @id @default(uuid())
+  email         String        @unique
+  emailNormalized String      @unique
+  passwordHash  String
+  role          Role          @default(USER)
+  status        AccountStatus @default(ACTIVE)
+  displayName   String
+  timezone      String        @default("Europe/Moscow")
+  locale        String        @default("ru-RU")
+  consentVersion String?
+  consentAt     DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  deletedAt     DateTime?
+
+  profile        UserProfile?
+  preferences    UserPreferences?
+  allergens      UserAllergen[]
+  restrictions   UserDietaryRestriction[]
+  pantry         UserPantryItem[]
+  ingredientPreferences UserIngredientPreference[]
+  personalExclusions UserPersonalExclusion[]
+  sessions       Session[]
+  telegram       TelegramAccount?
+  mealPlans      MealPlan[]
+  baskets        ShoppingBasket[]
+  shoppingLists  ShoppingList[]
+  notifications  Notification[]
+  favourites     RecipeFavourite[]
+  excludedRecipes RecipeExclusion[]
+  auditLogs      AuditLog[]
+  consentRecords ConsentRecord[]
+
+  @@index([status])
+  @@map("users")
+}
+
+model Session {
+  id         String    @id @default(uuid())
+  userId     String
+  tokenHash  String    @unique
+  csrfToken  String
+  userAgent  String?
+  ipHash     String?
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model ConsentRecord {
+  id        String   @id @default(uuid())
+  userId    String
+  purpose   String
+  version   String
+  acceptedAt DateTime @default(now())
+  ipHash    String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("consent_records")
+}
+
+model TelegramAccount {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  telegramUserId BigInt   @unique
+  botUsername    String
+  linkedAt       DateTime @default(now())
+  lastSeenAt     DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("telegram_accounts")
+}
+
+// ───────────────────────────Профиль и предпочтения──────────────────
+
+model UserProfile {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  birthDate         DateTime
+  sex               Sex
+  heightCm          Int?
+  weightKg          Decimal? @db.Decimal(5, 2)
+  weightUpdatedAt   DateTime?
+  activityLevel     ActivityLevel @default(LIGHT)
+  jobActivity       JobActivity   @default(SEDENTARY)
+  trainingPerWeek   Int           @default(0)
+  trainingIntensity TrainingIntensity @default(LOW)
+  // Флаги безопасности: при true персональные целевые показатели не рассчитываются.
+  isPregnantOrLactating Boolean @default(false)
+  hasChronicDisease     Boolean @default(false)
+  hasEatingDisorderHistory Boolean @default(false)
+  medicalNote      String?
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model UserPreferences {
+  id                        String   @id @default(uuid())
+  userId                    String   @unique
+  goals                     String[] @default([])
+  cuisines                  String[] @default([])
+  spiceLevel                Int      @default(1) // 0..3
+  varietyLevel              Int      @default(4) // 1..5
+  maxCookMinutesPerMeal     Int      @default(45)
+  maxCookMinutesPerDay      Int      @default(120)
+  complexityAllowance       String[] @default(["EASY", "MEDIUM"])
+  maxRepeatSameRecipePerWeek Int     @default(2)
+  householdSize             Int      @default(1)
+  mealsPerDay               Int      @default(3)
+  useBreakfast              Boolean  @default(true)
+  useLunch                  Boolean  @default(true)
+  useDinner                 Boolean  @default(true)
+  useSnacks                 Boolean  @default(true)
+  batchCooking              Boolean  @default(false)
+  weeklyBudgetKopecks       Int      @default(600000)
+  budgetPerPerson           Boolean  @default(false)
+  allowMultiStore           Boolean  @default(true)
+  includeDeliveryInBudget   Boolean  @default(true)
+  preferredRetailers        String[] @default([])
+  // Выбор витрины: город и конкретные магазины сети (для актуальных цен/наличия).
+  city                      String?
+  selectedStoreIds          String[] @default([])
+  // Ограничения подбора: наличие оборудования и нелюбимые категории блюд.
+  equipmentCodes            String[] @default([])
+  dislikedCategories        String[] @default([])
+  onboardingStep            Int      @default(0)
+  onboardingCompletedAt     DateTime?
+  updatedAt                 DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+// Отношение пользователя к конкретному ингредиенту: влияет на подбор блюд
+// (FAVOURITE — приоритет, DISLIKED — жёсткое исключение блюда с этим ингредиентом).
+model UserPersonalExclusion {
+  id        String   @id @default(uuid())
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, text])
+  @@index([userId])
+  @@map("user_personal_exclusions")
+}
+
+model UserIngredientPreference {
+  userId       String
+  ingredientId String
+  sentiment    IngredientSentiment
+  createdAt    DateTime @default(now())
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@id([userId, ingredientId])
+  @@index([userId, sentiment])
+  @@map("user_ingredient_preferences")
+}
+
+model RecipeFavourite {
+  userId    String
+  recipeId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, recipeId])
+  @@map("recipe_favourites")
+}
+
+model RecipeExclusion {
+  userId   String
+  recipeId String
+  reason   String?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, recipeId])
+  @@map("recipe_exclusions")
+}
+
+model DietaryRestriction {
+  id        String          @id @default(uuid())
+  code      String          @unique
+  nameRu    String
+  kind      RestrictionKind
+  isHard    Boolean         @default(true)
+  description String?
+
+  users UserDietaryRestriction[]
+
+  @@map("dietary_restrictions")
+}
+
+model UserDietaryRestriction {
+  userId       String
+  restrictionId String
+  note         String?
+  createdAt    DateTime @default(now())
+
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restriction DietaryRestriction @relation(fields: [restrictionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, restrictionId])
+  @@map("user_dietary_restrictions")
+}
+
+model Allergen {
+  id     String @id @default(uuid())
+  code   String @unique
+  nameRu String
+
+  users       UserAllergen[]
+  ingredients IngredientAllergen[]
+  products    ProductAllergen[]
+
+  @@map("allergens")
+}
+
+model UserAllergen {
+  userId     String
+  allergenId String
+  severity   AllergenSeverity @default(SEVERE)
+  note       String?
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  allergen Allergen @relation(fields: [allergenId], references: [id], onDelete: Cascade)
+
+  @@id([userId, allergenId])
+  @@map("user_allergens")
+}
+
+model UserPantryItem {
+  id           String    @id @default(uuid())
+  userId       String
+  ingredientId String
+  quantityGrams Int
+  expiryDate   DateTime?
+  addedAt      DateTime  @default(now())
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@index([userId, ingredientId])
+  @@map("user_pantry_items")
+}
+
+// ───────────────────────────Ингредиенты─────────────────────────────
+
+model Unit {
+  id        String    @id @default(uuid())
+  code      String    @unique
+  nameRu    String
+  kind      UnitKind
+  // Перевод в базовые единицы: 1 unit = gramsEquivalent г / mlEquivalent мл.
+  gramsEquivalent Decimal? @db.Decimal(12, 4)
+  mlEquivalent    Decimal? @db.Decimal(12, 4)
+
+  ingredients       Ingredient[]
+  recipeIngredients RecipeIngredient[]
+  products          RetailerProduct[]
+
+  @@map("units")
+}
+
+model Ingredient {
+  id            String       @id @default(uuid())
+  code          String       @unique
+  nameRu        String
+  category      String
+  storageClass  StorageClass @default(OTHER)
+  defaultUnitId String
+  /// Справочная масса одной единицы измерения ингредиента в граммах.
+  /// Нужна для единиц без собственного веса («шт», «пучок», «щепотка»).
+  unitMassGrams Decimal?     @db.Decimal(10, 3)
+  isCompleteProtein Boolean  @default(false)
+  nutritionKnown    Boolean  @default(false)
+  compositionKnown  Boolean  @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  defaultUnit     Unit                 @relation(fields: [defaultUnitId], references: [id])
+  nutrition       IngredientNutrition?
+  allergens       IngredientAllergen[]
+  recipeIngredients RecipeIngredient[]
+  recipeSubstitutions RecipeSubstitution[]
+  mealSubstitutions MealSubstitution[]
+  productLinks    IngredientProductLink[]
+  pantry          UserPantryItem[]
+  userPreferences UserIngredientPreference[]
+
+  @@index([category])
+  @@map("ingredients")
+}
+
+model IngredientNutrition {
+  ingredientId    String     @id
+  perBase         Int        @default(100) // на 100 г или 100 мл
+  kcal            Int
+  proteinG        Decimal    @db.Decimal(6, 2)
+  fatG            Decimal    @db.Decimal(6, 2)
+  carbsG          Decimal    @db.Decimal(6, 2)
+  fiberG          Decimal?   @db.Decimal(6, 2)
+  sugarG          Decimal?   @db.Decimal(6, 2)
+  saturatedFatG   Decimal?   @db.Decimal(6, 2)
+  saltG           Decimal?   @db.Decimal(6, 2)
+  confidence      Confidence @default(ESTIMATED)
+  sourceName      String
+  updatedAt       DateTime   @updatedAt
+
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@map("ingredient_nutrition")
+}
+
+model IngredientAllergen {
+  ingredientId String
+  allergenId   String
+  isPossibleTrace Boolean @default(false) // возможно следовое присутствие
+
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  allergen   Allergen   @relation(fields: [allergenId], references: [id], onDelete: Cascade)
+
+  @@id([ingredientId, allergenId])
+  @@map("ingredient_allergens")
+}
+
+// ───────────────────────────Рецепты──────────────────────────────────
+
+model Tag {
+  id     String @id @default(uuid())
+  code   String @unique
+  nameRu String
+
+  recipes RecipeTag[]
+
+  @@map("tags")
+}
+
+model Equipment {
+  id     String @id @default(uuid())
+  code   String @unique
+  nameRu String
+
+  recipes RecipeEquipment[]
+
+  @@map("equipment")
+}
+
+model Recipe {
+  id             String         @id @default(uuid())
+  slug           String         @unique
+  titleRu        String
+  descriptionRu  String
+  category       RecipeCategory
+  cuisine        String
+  servingsDefault Int
+  cookMinutes    Int
+  prepMinutes    Int
+  difficulty     Difficulty     @default(EASY)
+  isVegetarian   Boolean        @default(false)
+  isVegan        Boolean        @default(false)
+  nutritionKnown Boolean        @default(false)
+  imageKey       String? // ключ встроенной иллюстрации, не внешний URL
+  sourceNote     String         @default("MANUAL")
+  isPublished    Boolean        @default(true)
+  version        Int            @default(1)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  ingredients   RecipeIngredient[]
+  tags          RecipeTag[]
+  steps         RecipeStep[]
+  equipment     RecipeEquipment[]
+  plannedMeals  PlannedMeal[]
+  favourites    RecipeFavourite[]
+  exclusions    RecipeExclusion[]
+
+  @@index([category, isPublished])
+  @@index([cuisine])
+  @@map("recipes")
+}
+
+model RecipeIngredient {
+  id             String   @id @default(uuid())
+  recipeId       String
+  ingredientId   String
+  unitId         String
+  quantity       Decimal  @db.Decimal(10, 3) // на 1 порцию исходной рецептуры
+  position       Int      @default(0)
+  isOptional     Boolean  @default(false)
+  isMain         Boolean  @default(false)
+  note           String?
+  substituteGroup String? // например "protein", "grain" — группа взаимозаменяемости
+
+  recipe     Recipe      @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient Ingredient  @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  unit       Unit        @relation(fields: [unitId], references: [id])
+  substitutions RecipeSubstitution[]
+  mealSubstitutions MealSubstitution[]
+
+  @@index([recipeId])
+  @@index([ingredientId])
+  @@map("recipe_ingredients")
+}
+
+model RecipeSubstitution {
+  id                 String  @id @default(uuid())
+  recipeIngredientId String
+  ingredientId       String
+  ratioToGrams       Decimal? @db.Decimal(10, 3)
+  note               String?
+
+  recipeIngredient RecipeIngredient @relation(fields: [recipeIngredientId], references: [id], onDelete: Cascade)
+  ingredient       Ingredient       @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@index([recipeIngredientId])
+  @@map("recipe_substitutions")
+}
+
+model RecipeTag {
+  recipeId String
+  tagId    String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([recipeId, tagId])
+  @@map("recipe_tags")
+}
+
+model RecipeEquipment {
+  recipeId    String
+  equipmentId String
+
+  recipe    Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  @@id([recipeId, equipmentId])
+  @@map("recipe_equipment")
+}
+
+model RecipeStep {
+  id       String  @id @default(uuid())
+  recipeId String
+  position Int
+  textRu   String
+  minutes  Int?
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([recipeId, position])
+  @@map("recipe_steps")
+}
+
+// ───────────────────────────Магазины и каталог───────────────────────
+
+model Retailer {
+  id                String     @id @default(uuid())
+  code              String     @unique
+  nameRu            String
+  adapterKey        String // magnit | yarche | pyaterochka | samokat | demo_import
+  providerKind      SourceType @default(DEMO)
+  baseUrl           String?
+  requiresApiKey    Boolean    @default(false)
+  deliveryFeeKopecks Int?
+  minOrderKopecks   Int?
+  deliveryAvailable Boolean    @default(false)
+  isActive          Boolean    @default(true)
+  lastSyncAt        DateTime?
+  syncStatus        JobStatus?
+  configJson        Json?
+
+  stores     RetailerStore[]
+  products   RetailerProduct[]
+  syncRuns   CatalogSyncRun[]
+
+  @@map("retailers")
+}
+
+model RetailerStore {
+  id              String  @id @default(uuid())
+  retailerId      String
+  externalStoreId String
+  nameRu          String
+  city            String
+  region          String?
+  address         String?
+  isActive        Boolean @default(true)
+
+  retailer   Retailer             @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  products   RetailerProduct[]
+  prices     ProductPrice[]
+  availability ProductAvailability[]
+
+  @@unique([retailerId, externalStoreId])
+  @@index([city])
+  @@map("retailer_stores")
+}
+
+model RetailerProduct {
+  id               String     @id @default(uuid())
+  retailerId       String
+  storeId          String?
+  externalProductId String
+  titleRu          String
+  brand            String?
+  category         String
+  barcode          String?
+  unitId           String
+  packageQuantity  Decimal    @db.Decimal(10, 3) // количество единиц измерения в упаковке
+  packageGrams     Int? // масса упаковки, г
+  packageMl        Int? // объём упаковки, мл
+  compositionRu    String?
+  compositionKnown Boolean    @default(false)
+  nutritionKnown   Boolean    @default(false)
+  allergensKnown   Boolean    @default(false) // аллергены подтверждены производителем/составом
+  sourceType       SourceType @default(DEMO)
+  sourceName       String
+  imageUrl         String?
+  isActive         Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  retailer   Retailer   @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  store      RetailerStore? @relation(fields: [storeId], references: [id], onDelete: SetNull)
+  unit       Unit       @relation(fields: [unitId], references: [id])
+  prices     ProductPrice[]
+  availability ProductAvailability[]
+  nutrition  ProductNutrition?
+  allergens  ProductAllergen[]
+  ingredientLinks IngredientProductLink[]
+  basketItems BasketItem[]
+  listItems   ShoppingListItem[]
+
+  @@unique([retailerId, externalProductId])
+  @@index([retailerId, category])
+  @@index([barcode])
+  @@map("retailer_products")
+}
+
+model ProductPrice {
+  id             String     @id @default(uuid())
+  productId      String
+  storeId        String?
+  priceKopecks   Int
+  oldPriceKopecks Int?
+  discountPercent Int?
+  promoNote      String?
+  currency       String     @default("RUB")
+  regionCode     String?
+  sourceType     SourceType @default(DEMO)
+  sourceName     String
+  fetchedAt      DateTime   @default(now())
+  staleAfterHours Int       @default(48)
+  isCurrent      Boolean    @default(true)
+
+  product RetailerProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  store   RetailerStore?  @relation(fields: [storeId], references: [id], onDelete: SetNull)
+
+  @@index([productId, isCurrent])
+  @@index([productId, fetchedAt])
+  @@map("product_prices")
+}
+
+model ProductAvailability {
+  id             String             @id @default(uuid())
+  productId      String
+  storeId        String?
+  status         AvailabilityStatus @default(UNKNOWN)
+  quantityHint   Int?
+  confirmed      Boolean            @default(false)
+  sourceType     SourceType         @default(DEMO)
+  checkedAt      DateTime           @default(now())
+
+  product RetailerProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  store   RetailerStore?  @relation(fields: [storeId], references: [id], onDelete: SetNull)
+
+  @@index([productId, checkedAt])
+  @@map("product_availability")
+}
+
+model ProductNutrition {
+  productId      String     @id
+  perBase        Int        @default(100)
+  kcal           Int
+  proteinG       Decimal    @db.Decimal(6, 2)
+  fatG           Decimal    @db.Decimal(6, 2)
+  carbsG         Decimal    @db.Decimal(6, 2)
+  confidence     Confidence @default(ESTIMATED)
+  sourceName     String
+  updatedAt      DateTime   @updatedAt
+
+  product RetailerProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_nutrition")
+}
+
+model ProductAllergen {
+  productId  String
+  allergenId String
+  confirmed  Boolean @default(false)
+
+  product  RetailerProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  allergen Allergen        @relation(fields: [allergenId], references: [id], onDelete: Cascade)
+
+  @@id([productId, allergenId])
+  @@map("product_allergens")
+}
+
+model IngredientProductLink {
+  id           String   @id @default(uuid())
+  ingredientId String
+  productId    String
+  matchScore   Decimal  @db.Decimal(4, 3) @default(1)
+  note         String?
+
+  ingredient Ingredient      @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  product    RetailerProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([ingredientId, productId])
+  @@index([ingredientId])
+  @@map("ingredient_product_links")
+}
+
+model CatalogSyncRun {
+  id          String    @id @default(uuid())
+  retailerId  String
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  status      JobStatus @default(PENDING)
+  sourceType  SourceType @default(DEMO)
+  productsSeen Int       @default(0)
+  pricesSeen  Int       @default(0)
+  errorText   String?
+
+  retailer Retailer @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+
+  @@index([retailerId, startedAt])
+  @@map("catalog_sync_runs")
+}
+
+// ───────────────────────────Планирование питания─────────────────────
+
+model MealPlan {
+  id                String     @id @default(uuid())
+  userId            String
+  version           Int        @default(1)
+  status            PlanStatus @default(DRAFT)
+  startDate         DateTime   @db.Date
+  daysCount         Int        @default(7)
+  householdSize     Int        @default(1)
+  budgetKopecks     Int
+  usesDemoCatalog   Boolean    @default(false)
+  inputChecksum     String // детерминированный хеш входных параметров
+  nutritionTarget   Json? // null, когда персональный расчёт небезопасен/не запрошен
+  safetyNotices     Json       @default("[]")
+  optimizationMeta  Json       @default("{}")
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  archivedAt        DateTime?
+
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  days          MealPlanDay[]
+  meals         PlannedMeal[]
+  baskets       ShoppingBasket[]
+  shoppingLists ShoppingList[]
+
+  @@index([userId, status, createdAt])
+  @@map("meal_plans")
+}
+
+model MealPlanDay {
+  id          String   @id @default(uuid())
+  mealPlanId  String
+  dayIndex    Int
+  date        DateTime @db.Date
+
+  mealPlan MealPlan     @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  meals    PlannedMeal[]
+
+  @@unique([mealPlanId, dayIndex])
+  @@map("meal_plan_days")
+}
+
+model PlannedMeal {
+  id            String    @id @default(uuid())
+  mealPlanId    String
+  dayId         String
+  recipeId      String
+  mealType      MealType
+  servings      Int
+  isManual      Boolean   @default(false)
+  manualAt      DateTime?
+  excludeReason String?
+
+  mealPlan     MealPlan          @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  day          MealPlanDay       @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  recipe       Recipe            @relation(fields: [recipeId], references: [id])
+  substitutions MealSubstitution[]
+
+  @@index([mealPlanId, dayId])
+  @@index([recipeId])
+  @@map("planned_meals")
+}
+
+model MealSubstitution {
+  id                 String   @id @default(uuid())
+  plannedMealId      String
+  recipeIngredientId String
+  ingredientId       String // чем заменено
+  note               String?
+  createdAt          DateTime @default(now())
+
+  plannedMeal      PlannedMeal      @relation(fields: [plannedMealId], references: [id], onDelete: Cascade)
+  recipeIngredient RecipeIngredient @relation(fields: [recipeIngredientId], references: [id], onDelete: Cascade)
+  ingredient       Ingredient       @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@index([plannedMealId])
+  @@map("meal_substitutions")
+}
+
+model ShoppingBasket {
+  id                String       @id @default(uuid())
+  mealPlanId        String
+  userId            String
+  status            BasketStatus @default(COMPUTED)
+  totalKopecks      Int
+  productsKopecks   Int
+  deliveryKopecks   Int
+  budgetKopecks     Int
+  isFeasible        Boolean
+  usesDemoCatalog   Boolean      @default(false)
+  computedAt        DateTime     @default(now())
+  meta              Json         @default("{}")
+
+  mealPlan MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items    BasketItem[]
+  stores   BasketStoreSummary[]
+  lists    ShoppingList[]
+
+  @@index([mealPlanId])
+  @@index([userId, computedAt])
+  @@map("shopping_baskets")
+}
+
+model BasketItem {
+  id               String  @id @default(uuid())
+  basketId         String
+  productId        String
+  // retailerId/storeId — денормализованные копии данных товара, нужны для группировки
+  // корзины по магазинам без дополнительного join. Целостность обеспечивается товаром.
+  retailerId       String
+  storeId          String?
+  packages         Int
+  unitPriceKopecks Int
+  lineTotalKopecks Int
+  requiredGrams    Int
+  purchasedGrams   Int
+  leftoverGrams    Int
+  fromPantry       Boolean @default(false)
+  reason           Json    @default("{}")
+
+  basket  ShoppingBasket  @relation(fields: [basketId], references: [id], onDelete: Cascade)
+  product RetailerProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  listItems ShoppingListItem[]
+
+  @@index([basketId])
+  @@index([productId])
+  @@map("basket_items")
+}
+
+model BasketStoreSummary {
+  id               String  @id @default(uuid())
+  basketId         String
+  retailerId       String
+  subtotalKopecks  Int
+  deliveryKopecks  Int
+  minOrderKopecks  Int
+  minOrderMet      Boolean
+  itemCount        Int
+
+  basket ShoppingBasket @relation(fields: [basketId], references: [id], onDelete: Cascade)
+
+  @@index([basketId])
+  @@map("basket_store_summaries")
+}
+
+model ShoppingList {
+  id         String    @id @default(uuid())
+  userId     String
+  mealPlanId String?
+  basketId   String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  closedAt   DateTime?
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mealPlan MealPlan?        @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  basket   ShoppingBasket?  @relation(fields: [basketId], references: [id], onDelete: SetNull)
+  items    ShoppingListItem[]
+
+  @@index([userId, createdAt])
+  @@map("shopping_lists")
+}
+
+model ShoppingListItem {
+  id             String    @id @default(uuid())
+  listId         String
+  basketItemId   String?
+  productId      String?
+  nameRu         String
+  quantityText   String
+  neededForRecipes Json    @default("[]")
+  isChecked      Boolean   @default(false)
+  checkedAt      DateTime?
+  isExcluded     Boolean   @default(false)
+  position       Int       @default(0)
+
+  list       ShoppingList   @relation(fields: [listId], references: [id], onDelete: Cascade)
+  basketItem BasketItem?    @relation(fields: [basketItemId], references: [id], onDelete: SetNull)
+  product    RetailerProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([listId])
+  @@map("shopping_list_items")
+}
+
+// ───────────────────────────Инфраструктура───────────────────────────
+
+model BackgroundJob {
+  id        String    @id @default(uuid())
+  kind      JobKind
+  status    JobStatus @default(PENDING)
+  payload   Json      @default("{}")
+  result    Json?
+  attempts  Int       @default(0)
+  maxAttempts Int     @default(3)
+  runAt     DateTime  @default(now())
+  lockedAt  DateTime?
+  lockedBy  String?
+  errorText String?
+  idempotencyKey String? @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([status, runAt])
+  @@map("background_jobs")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorUserId String?
+  action      String
+  entity      String
+  entityId    String?
+  meta        Json     @default("{}")
+  ipHash      String?
+  createdAt   DateTime @default(now())
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  kind      NotificationKind @default(INFO)
+  titleRu   String
+  bodyRu    String
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}

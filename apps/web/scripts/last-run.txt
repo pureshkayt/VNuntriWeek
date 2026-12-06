@@ -1,0 +1,222 @@
+﻿API: http://127.0.0.1:3001/api/v1
+Пользователь прогона: web.probe.1796397287175@example.com
+
+[1] OK  health.ping
+    {"status":"ok","service":"NutriWeek","environment":"development","uptimeSeconds":835,"timestamp":"2026-12-04T15:14:47.198Z"}
+
+[2] OK  health.ready
+    {"status":"ok","database":true,"demoCatalogAllowed":true,"retailerSyncEnabled":false,"timestamp":"2026-12-04T15:14:47.261Z"}
+
+[3] OK  auth.register
+    {"user":{"id":"c41d14ab-0019-467b-bbdb-a087e33d2042","email":"web.probe.1796397287175@example.com","displayName":"Прогон Web","role":"USER","timezone":"Europe/Moscow","locale":"ru-RU","consentVersion":"2026-12","createdAt":"2026-12-04T15:14:47.284Z"}}
+
+[4] OK  auth.session
+    {"user":{"id":"c41d14ab-0019-467b-bbdb-a087e33d2042","email":"web.probe.1796397287175@example.com","displayName":"Прогон Web","role":"USER","sessionId":"16615d59-5f16-40d8-84db-472d9f506259"}}
+
+[5] OK  users.me (после регистрации)
+    {"user":{"id":"c41d14ab-0019-467b-bbdb-a087e33d2042","email":"web.probe.1796397287175@example.com","displayName":"Прогон Web","role":"USER","timezone":"Europe/Moscow","locale":"ru-RU","createdAt":"2026-12-04T15:14:47.284Z"},"profile":null,"preferences":null,"allergens":[],"restrictions":[],"pantry":[],"favourites":[],"excludedRecipes":[],"missingForPlan":["profile","goals","retailers","city"]}
+
+[6] ERR nutrition.targets (профиль пуст -> ожили 400) -> status=400 code=VALIDATION_ERROR msg=Профиль не заполнен: нужны дата рождения, пол и хотя бы один параметр — рост или вес
+    details: "{\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Профиль не заполнен: нужны дата рождения, пол и хотя бы один параметр — рост или вес\",\"requestId\":\"79f51186-31ce-4e43-9f9b-f8289c334740\"}}"
+
+[7] OK  users.saveProfile
+    {"birthDate":"1990-05-15","ageYears":36,"sex":"FEMALE","heightCm":168,"weightKg":64.5,"weightUpdatedAt":"2026-12-04T15:14:47.466Z","activityLevel":"LIGHT","jobActivity":"MIXED","trainingPerWeek":2,"trainingIntensity":"LOW","isPregnantOrLactating":false,"hasChronicDisease":false,"hasEatingDisorderHistory":false,"medicalNote":null,"updatedAt":"2026-12-04T15:14:47.467Z"}
+
+[8] OK  nutrition.preview
+    {"allowed":true,"ageYears":36,"blockedReasons":[],"notices":["Расчёт носит информационный характер и не является медицинской рекомендацией.","Ориентиры приблизительны: формула Mifflin–St Jeor оценивает энергетический обмен, а не измеряет его.","При заболеваниях, беременности и лактации необходима консультация врача или диетолога."],"basis":["Возраст на 2026-12-04: 36 лет","базовая активность 1.375","работа +0","тренировки 2/нед × LOW = 0.05","профиль БЖУ: active","формула: Mifflin–St Jeor"],"bmrKcal":1354,"tdeeKcal":1929,"kcalTarget":1929,"activityFactor":1.425,"macros":{"proteinG":145,"fatG":64,"carbsG":193,"proteinPct":30,"fatPct":30,"carbsPct":40},"approximate":true,"formulaName":"MIFFLIN…[сокращено]
+
+[9] OK  nutrition.targets
+    {"allowed":true,"ageYears":36,"blockedReasons":[],"notices":["Расчёт носит информационный характер и не является медицинской рекомендацией.","Ориентиры приблизительны: формула Mifflin–St Jeor оценивает энергетический обмен, а не измеряет его.","При заболеваниях, беременности и лактации необходима консультация врача или диетолога."],"basis":["Возраст на 2026-12-04: 36 лет","базовая активность 1.375","работа +0","тренировки 2/нед × LOW = 0.05","профиль БЖУ: active","формула: Mifflin–St Jeor"],"bmrKcal":1354,"tdeeKcal":1929,"kcalTarget":1929,"activityFactor":1.425,"macros":{"proteinG":145,"fatG":64,"carbsG":193,"proteinPct":30,"fatPct":30,"carbsPct":40},"approximate":true,"formulaName":"MIFFLIN…[сокращено]
+
+[10] OK  nutrition.rules
+    {"formula":"Mifflin–St Jeor","formulaRationale":"Базальный обмен рассчитывается по массе, росту, возрасту и полу; суточный расход — умножением на сводный коэффициент активности.","noDeficitPolicy":"Приложение не назначает дефицит или профицит калорий: рацион строится вокруг оценённого TDEE (поддержка веса).","activityFactors":{"SEDENTARY":1.2,"LIGHT":1.375,"MODERATE":1.55,"HIGH":1.725,"ATHLETE":1.9},"jobActivityAddendum":{"SEDENTARY":-0.05,"MIXED":0,"PHYSICAL":0.1,"minTotalFactor":1.1},"trainingAddendum":{"LOW":0.05,"MODERATE":0.1,"HIGH":0.15,"maxTotalFactor":1.9,"fullAtLeastPerWeek":2,"halfAtPerWeek":1,"halfMultiplier":0.5},"macroRules":{"balanced":{"proteinPct":0.25,"fatPct":0.3,"carbsPct"…[сокращено]
+
+[11] OK  reference.enums (ключи)
+    ["goals","cuisines","activityLevels","jobActivities","trainingIntensities","sexes","mealTypes","difficulties","recipeCategories","dislikeCategories","unitKinds","storageClasses","labelsRu","defaults"]
+
+[12] OK  reference.allergens (первые 3)
+    [{"id":"7d4c7333-2ffb-44e0-ac48-c2e8c33085d5","code":"peanut","nameRu":"Арахис"},{"id":"d534fe7a-978b-4917-9f61-23691c2381d8","code":"gluten_wheat","nameRu":"Глютен (пшеница, рожь, ячмень, овёс)"},{"id":"0c87d4ba-2d9a-4305-976a-e10a40a508f4","code":"mustard","nameRu":"Горчица"}]
+
+[13] OK  reference.restrictions (первые 3)
+    [{"id":"ec320b52-39ee-4f29-ac0f-210ba82df8c9","code":"nut_free","nameRu":"Без орехов","kind":"ALLERGY","isHard":true},{"id":"be2a8574-a3f7-478b-850a-7ab7fd778a8d","code":"gluten_free","nameRu":"Без глютена","kind":"INTOLERANCE","isHard":true},{"id":"8316d87f-e507-48f9-8ac4-7cb084acac6e","code":"lactose_free","nameRu":"Без лактозы","kind":"INTOLERANCE","isHard":true}]
+
+[14] OK  reference.equipment (все коды)
+    [{"id":"d5584c45-ca8f-4a48-92e1-7ef0a42dab61","code":"blender","nameRu":"Блендер"},{"id":"c5cb7d70-9677-4f30-b52b-873528e9d934","code":"colander","nameRu":"Дуршлаг"},{"id":"125a1fae-bcba-4834-bf57-cc819d19e53b","code":"oven","nameRu":"Духовка"},{"id":"12a57bf4-5f9d-4cc3-b26c-7017261e523d","code":"saucepan","nameRu":"Кастрюля"},{"id":"f701452e-1161-4044-bf33-05d62f8d2e95","code":"pot_3l","nameRu":"Кастрюля 3 л"},{"id":"5b7c9420-1e8c-434d-89b1-db65573064f3","code":"kitchen_scale","nameRu":"Кухонные весы"},{"id":"417a02ee-ed13-4b2b-8bfa-6a38b3ccf3d5","code":"measuring_cup","nameRu":"Мерный стакан"},{"id":"01c74bb8-f396-4081-a7b4-abf4680131e6","code":"mixing_bowl","nameRu":"Миска для смешивания"…[сокращено]
+
+[15] OK  reference.units (первые 3)
+    [{"id":"9dff34e1-3cfd-4ded-81e7-b2da183daa7c","code":"g","nameRu":"грамм","kind":"MASS"},{"id":"e4d173c6-60ca-4388-8caf-aa570549b662","code":"kg","nameRu":"килограмм","kind":"MASS"},{"id":"767eb5f0-85d7-4c2b-9fdd-00a42b437354","code":"l","nameRu":"литр","kind":"VOLUME"}]
+
+[16] OK  reference.tags (первые 5)
+    [{"id":"e5c83566-9f9b-4f4c-9477-8c2d62aac5cd","code":"gluten_free","nameRu":"Без глютена"},{"id":"97dac291-72f4-46c8-a052-d03bbc6528c9","code":"lactose_free","nameRu":"Без лактозы"},{"id":"9d117cce-2c06-4be6-bd8e-ff4983cc8b17","code":"nut_free","nameRu":"Без орехов"},{"id":"4799415e-e2e9-4802-9608-55f1e837eca8","code":"quick","nameRu":"Быстро (до 30 минут)"},{"id":"32f0bcae-c4d5-4642-903b-f0e7548fcb76","code":"budget","nameRu":"Бюджетно"}]
+
+[17] OK  reference.ingredients({q:"яйцо"})
+    [{"id":"fcd8b254-937f-4860-a8c6-92e74c684b59","code":"egg_chicken","nameRu":"Яйцо куриное","category":"eggs","storageClass":"DAIRY","defaultUnitId":"69007ceb-9008-4636-a037-29af6e15383e","nutritionKnown":true,"nutrition":{"kcal":157,"proteinG":12.7,"fatG":11.5,"carbsG":0.7,"confidence":"ESTIMATED"}}]
+
+[18] OK  reference.ingredients({}) без q
+    ["Арахисовая паста","Баклажан"]
+
+[19] OK  users.savePreferences
+    {"goals":["BALANCED"],"cuisines":["HOME","EVERYDAY"],"spiceLevel":1,"varietyLevel":4,"maxCookMinutesPerMeal":60,"maxCookMinutesPerDay":180,"complexityAllowance":["EASY","MEDIUM"],"maxRepeatSameRecipePerWeek":3,"householdSize":1,"mealsPerDay":3,"useBreakfast":true,"useLunch":true,"useDinner":true,"useSnacks":true,"batchCooking":false,"weeklyBudgetKopecks":600000,"budgetPerPerson":false,"allowMultiStore":true,"includeDeliveryInBudget":true,"preferredRetailers":[],"city":null,"selectedStoreIds":[],"equipmentCodes":[],"dislikedCategories":[],"favouriteIngredientIds":["fcd8b254-937f-4860-a8c6-92e74c684b59"],"dislikedIngredientIds":[],"onboardingStep":2,"onboardingCompletedAt":null}
+
+[20] OK  users.saveRestrictions
+    {"allergens":[{"allergenId":"7d4c7333-2ffb-44e0-ac48-c2e8c33085d5","code":"peanut","nameRu":"Арахис","severity":"MODERATE","note":null}],"restrictions":[]}
+
+[21] OK  users.me (проверить personalExclusions и preferences)
+    {"missingForPlan":["retailers","city"],"allergens":["peanut/MODERATE"],"restrictions":[],"preferenceKeys":["goals","cuisines","spiceLevel","varietyLevel","maxCookMinutesPerMeal","maxCookMinutesPerDay","complexityAllowance","maxRepeatSameRecipePerWeek","householdSize","mealsPerDay","useBreakfast","useLunch","useDinner","useSnacks","batchCooking","weeklyBudgetKopecks","budgetPerPerson","allowMultiStore","includeDeliveryInBudget","preferredRetailers","city","selectedStoreIds","equipmentCodes","dislikedCategories","favouriteIngredientIds","dislikedIngredientIds","onboardingStep","onboardingCompletedAt"],"hasPersonalExclusions":false}
+
+[22] OK  users.saveOrganization
+    {"goals":["BALANCED"],"cuisines":["HOME","EVERYDAY"],"spiceLevel":1,"varietyLevel":4,"maxCookMinutesPerMeal":60,"maxCookMinutesPerDay":180,"complexityAllowance":["EASY","MEDIUM"],"maxRepeatSameRecipePerWeek":3,"householdSize":2,"mealsPerDay":3,"useBreakfast":true,"useLunch":true,"useDinner":true,"useSnacks":true,"batchCooking":false,"weeklyBudgetKopecks":600000,"budgetPerPerson":false,"allowMultiStore":true,"includeDeliveryInBudget":true,"preferredRetailers":[],"city":null,"selectedStoreIds":[],"equipmentCodes":["blender","colander","oven","saucepan","pot_3l","kitchen_scale","measuring_cup","mixing_bowl","multicooker","knife","peeler","steam_basket","cutting_board","skillet","pan_fry_pan","g…[сокращено]
+
+[23] OK  retailers.list (ключи и деньги)
+    {"retailers":[{"code":"magnit","nameRu":"Магнит","adapterKey":"magnit","providerKind":"DEMO","requiresApiKey":false,"adapterConfigured":false,"deliveryAvailable":true,"deliveryFeeRub":149,"minOrderRub":500,"isActive":true,"lastSyncAt":null,"syncStatus":null,"productsCount":40,"storesCount":2},{"code":"pyaterochka","nameRu":"Пятёрочка","adapterKey":"pyaterochka","providerKind":"DEMO","requiresApiKey":false,"adapterConfigured":false,"deliveryAvailable":true,"deliveryFeeRub":99,"minOrderRub":400,"isActive":true,"lastSyncAt":null,"syncStatus":null,"productsCount":29,"storesCount":2},{"code":"samokat","nameRu":"Самokat","adapterKey":"samokat","providerKind":"DEMO","requiresApiKey":false,"adapterC…[сокращено]
+
+[24] OK  catalog.stores(Москва)
+    {"stores":[{"id":"c0bf97d6-591b-4254-910d-34dad84a0aa6","retailerCode":"magnit","retailerNameRu":"Магнит","externalStoreId":"mgn-msk-002","nameRu":"Магнит у дома, Ленинский проспект, 110","city":"Москва","region":"Москва"},{"id":"b4ebaaca-4934-48f4-95c2-c6b2831cfdc6","retailerCode":"magnit","retailerNameRu":"Магнит","externalStoreId":"mgn-msk-001","nameRu":"Магнит у дома, ул. Академика Янгеля, 7","city":"Москва","region":"Москва"},{"id":"cefd8990-e8d9-4a2a-8efa-ec1198db3627","retailerCode":"pyaterochka","retailerNameRu":"Пятёрочка","externalStoreId":"p5-msk-002","nameRu":"Пятёрочка, ул. Вавилова, 15","city":"Москва","region":"Москва"},{"id":"7dbbd6cf-be0a-4d7f-9d03-5740526f5708","retailerCod…[сокращено]
+
+[25] OK  users.saveBudgetRetailers
+    {"goals":["BALANCED"],"cuisines":["HOME","EVERYDAY"],"spiceLevel":1,"varietyLevel":4,"maxCookMinutesPerMeal":60,"maxCookMinutesPerDay":180,"complexityAllowance":["EASY","MEDIUM"],"maxRepeatSameRecipePerWeek":3,"householdSize":2,"mealsPerDay":3,"useBreakfast":true,"useLunch":true,"useDinner":true,"useSnacks":true,"batchCooking":false,"weeklyBudgetKopecks":900000,"budgetPerPerson":false,"allowMultiStore":true,"includeDeliveryInBudget":true,"preferredRetailers":["magnit","pyaterochka","samokat"],"city":"Москва","selectedStoreIds":["c0bf97d6-591b-4254-910d-34dad84a0aa6","b4ebaaca-4934-48f4-95c2-c6b2831cfdc6"],"equipmentCodes":["blender","colander","oven","saucepan","pot_3l","kitchen_scale","meas…[сокращено]
+
+[26] OK  catalog.retailers
+    {"keys":["retailers","notice"],"first":{"id":"1b66bc2a-5b25-4a1a-8533-98a4049ed8d8","code":"magnit","nameRu":"Магнит","adapterKey":"magnit","providerKind":"DEMO","requiresApiKey":false,"deliveryAvailable":true,"deliveryFeeRub":149,"minOrderRub":500,"isActive":true,"lastSyncAt":null,"syncStatus":null,"productsCount":40,"storesCount":2,"autoSyncAvailable":false},"notice":"Автоматической синхронизации нет: у сетей нет публичного API с выданными нам ключами. Реальные цены загружаются импортом POST /catalog/import (format=CSV|JSON)."}
+
+[27] OK  catalog.products({q:"яйцо"})
+    {"items":[{"id":"8b354301-95aa-4729-a17c-1f399322c47a","retailerCode":"magnit","retailerNameRu":"Магнит","externalProductId":"mgn-egg-c1-10","titleRu":"Яйцо куриное отборное (C1), 10 шт","brand":"Оское поле","category":"eggs","barcode":null,"packageQuantity":10,"packageGrams":650,"packageMl":null,"compositionRu":"Яйцо куриное.","compositionKnown":true,"nutritionKnown":true,"allergensKnown":true,"sourceType":"DEMO","sourceName":"DEMO-каталог NutriWeek","imageUrl":null,"priceKopecks":14990,"oldPriceKopecks":null,"discountPercent":null,"promoNote":null,"priceFetchedAt":"2026-12-04T09:42:41.060Z","staleAfterHours":48,"availability":"IN_STOCK","availabilityConfirmed":false,"availabilityCheckedAt"…[сокращено]
+
+[28] OK  catalog.product(:id)
+    {"id":"8b354301-95aa-4729-a17c-1f399322c47a","titleRu":"Яйцо куриное отборное (C1), 10 шт","priceKopecks":14990,"freshnessLabel":"Демо-цена (не реальный каталог сети)"}
+
+[29] ERR catalog.syncRuns -> status=403 code=FORBIDDEN msg=Нужны права администратора
+    details: "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Нужны права администратора\",\"requestId\":\"4681ccdf-a94e-4a84-98c2-88713f88c404\"}}"
+
+[30] ERR retailers.sync (ожидаем отказ: syncEnabled=false) -> status=403 code=FORBIDDEN msg=Нужны права администратора
+    details: "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Нужны права администратора\",\"requestId\":\"ca971040-d916-4831-a12a-44ec54f07cc4\"}}"
+
+[31] ERR retailers.syncRuns -> status=403 code=FORBIDDEN msg=Нужны права администратора
+    details: "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Нужны права администратора\",\"requestId\":\"a753c9da-0354-4b66-a5da-0189d725e5c0\"}}"
+
+[32] OK  plans.generate (7 дней)
+    {"keys":["id","version","status","startDate","daysCount","householdSize","budgetKopecks","usesDemoCatalog","inputChecksum","generator","optimalGuaranteed","target","safetyNotices","warnings","nutrition","energyCoverage","perPersonPerDay","cookMinutesPerDay","days","rejectedCandidatesSample","decisionLogSample","createdAt"],"daysCount":7,"planId":"cc7f2767-5e26-4110-a4e5-40ddf835582e","status":"ACTIVE","warnings":["План покрывает 21% целевой калорийности: 798 ккал в сутки на домохозяйство из 2 человек при расчётной цели 3858 ккал. Порции автоматически не менялись: увеличьте порции в редакторе плана или добавьте перекус.","завтрак: 324 ккал в сутки на домохозяйство вместо 965 ккал (34% цели) —…[сокращено]
+
+[33] OK  plans.current
+    {"id":"cc7f2767-5e26-4110-a4e5-40ddf835582e","daysCount":7,"status":"ACTIVE","startDate":"2026-11-30"}
+
+[34] ERR baskets.latest(planId) -> status=? code=? msg=Cannot convert undefined or null to object
+
+[35] OK  shopping.lists
+    []
+
+[36] ERR shopping.view(listId) -> status=422 code=VALIDATION_ERROR msg=Данные не прошли проверку
+    details: [{"path":"(корень)","message":"Invalid UUID"}]
+
+[37] ERR shopping.updateItem (isChecked=true) -> status=422 code=VALIDATION_ERROR msg=Данные не прошли проверку
+    details: [{"path":"(корень)","message":"Invalid UUID"}]
+
+[38] ERR shopping.updateItem (quantityPackages=2) -> status=422 code=VALIDATION_ERROR msg=Данные не прошли проверку
+    details: [{"path":"(корень)","message":"Invalid UUID"}]
+
+[39] ERR shopping.replaceItemProduct (товар из каталога) -> status=422 code=VALIDATION_ERROR msg=Данные не прошли проверку
+    details: [{"path":"(корень)","message":"Invalid UUID"}]
+
+[40] OK  baskets.recalc
+    {"id":"e854e7fe-89ff-4cf4-9d9d-d13659446c62","status":"INFEASIBLE","totalKopecks":426520,"isFeasible":false}
+
+[41] OK  plans.byId (для replace/exclude)
+    {"days":7,"meals":[{"id":"df9e7c4f-6b83-4cd7-81aa-ca4b42fe9607","type":"BREAKFAST","recipeId":"6eeb38e5-2488-43fe-abd3-511090f980b0","slug":"egg-salad-sandwich-breakfast"},{"id":"bfcd1c87-d5e5-4e41-b441-f53d4bb0770e","type":"LUNCH","recipeId":"85295847-fbe8-4c5e-bd8d-32f1c25d409d","slug":"tuna-bean-salad"},{"id":"f491a36d-a9d0-4587-bc9c-6cef9ff7db15","type":"DINNER","recipeId":"320e21c8-4403-4d8f-83f8-5ff2363a0104","slug":"broccoli-side-with-garlic"}]}
+
+[42] ERR plans.replaceMeal (автоподбор) -> status=404 code=NOT_FOUND msg=Нужен recipeId: автоматический подбор замены выполняется при генерации рациона
+    details: "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Нужен recipeId: автоматический подбор замены выполняется при генерации рациона\",\"requestId\":\"3f52b9d0-827f-4c74-a932-85216904e6fa\"}}"
+
+[43] OK  plans.setServings
+    {"id":"bfcd1c87-d5e5-4e41-b441-f53d4bb0770e","servings":4}
+
+[44] OK  plans.excludeMeal
+    {"removed":true,"recipeId":"85295847-fbe8-4c5e-bd8d-32f1c25d409d"}
+
+[45] OK  recipes.search({q:"творог"})
+    {"keys":["items","total","limit","offset"],"total":4,"limit":24,"offset":0,"first":{"slug":"apple-cottage-dessert","titleRu":"Запечённое яблоко с творогом","category":"DESSERT","cuisine":"домашняя","difficulty":"EASY","nutritionExact":false,"safeForUser":true}}
+
+[46] OK  recipes.search (category MAIN)
+    {"total":11,"cuisines":["русская","русская","ближневосточная","русская"]}
+
+[47] OK  recipes.search (без фильтров: сколько блюд доступно)
+    {"items":24,"total":33,"limit":24}
+
+[48] OK  recipes.bySlug(apple-cottage-dessert)
+    {"keys":["id","slug","titleRu","descriptionRu","category","cuisine","servingsDefault","cookMinutes","prepMinutes","difficulty","isVegetarian","isVegan","tags","imageKey","nutritionPerServing","nutritionExact","unknownShare","ingredients","steps","equipmentCodes","safety"],"ingredients":[{"id":"df3a05f1-d05f-46cb-ab11-e3d67077b2bd","ingredientId":"e48f17de-acd9-45b2-97a9-bf8ca85a2622","nameRu":"Яблоко","quantity":160,"unit":"грамм","isOptional":false,"isMain":true,"note":null},{"id":"ff47de77-d6e9-4a2c-acca-3b03b2544304","ingredientId":"f870ffbf-addb-4db4-8cbf-8611e1ac21c5","nameRu":"Творог 9%","quantity":100,"unit":"грамм","isOptional":false,"isMain":true,"note":null}],"steps":[{"position":0…[сокращено]
+
+[49] OK  recipes.addFavourite
+    {"favourite":true}
+
+[50] OK  recipes.favourites
+    [{"id":"1eacc094-c90c-459a-8c62-8eebee834b31","slug":"apple-cottage-dessert","titleRu":"Запечённое яблоко с творогом","descriptionRu":"Тёплый десерт: яблоко, фаршированное творогом, с корицей из смеси трав. 25 минут в духовке.","category":"DESSERT","cuisine":"домашняя","servingsDefault":3,"cookMinutes":25,"prepMinutes":10,"difficulty":"EASY","isVegetarian":true,"isVegan":false,"tags":["gluten_free","vegetarian"],"imageKey":null,"nutritionPerServing":{"kcal":106,"proteinG":6,"fatG":3,"carbsG":14},"nutritionExact":false,"unknownShare":0,"safeForUser":true,"unsafeReasons":[],"isFavourite":true,"isExcluded":false}]
+
+[51] OK  recipes.substitutions
+    {"recipeId":"1eacc094-c90c-459a-8c62-8eebee834b31","slug":"apple-cottage-dessert","items":[{"recipeIngredientId":"df3a05f1-d05f-46cb-ab11-e3d67077b2bd","ingredientId":"e48f17de-acd9-45b2-97a9-bf8ca85a2622","quantity":160,"substitutes":[]},{"recipeIngredientId":"ff47de77-d6e9-4a2c-acca-3b03b2544304","ingredientId":"f870ffbf-addb-4db4-8cbf-8611e1ac21c5","quantity":100,"substitutes":[]},{"recipeIngredientId":"33c56a4d-0362-4d52-a3bb-97eba87a433e","ingredientId":"a27fad6e-6c7b-4ac8-b5e8-f8b38f49e04b","quantity":12,"substitutes":[]},{"recipeIngredientId":"6451e232-44a6-4753-af92-604216a2bbe6","ingredientId":"ddce222c-c277-42e5-bcac-e9ac2dac8a65","quantity":12,"substitutes":[]}]}
+
+[52] OK  recipes.exclude
+    {"excluded":true}
+
+[53] OK  users.me (excludedRecipes)
+    [{"recipeId":"85295847-fbe8-4c5e-bd8d-32f1c25d409d","reason":"проверка веб-кнопки"},{"recipeId":"1eacc094-c90c-459a-8c62-8eebee834b31","reason":"проверка"}]
+
+[54] OK  recipes.removeExclusion
+    {"excluded":false}
+
+[55] OK  recipes.removeFavourite
+    {"favourite":false}
+
+[56] OK  reference.ingredients({q:"огурец"})
+    [{"id":"2f9ac8f3-cc26-4509-9dda-c614c2337568","code":"cucumber","nameRu":"Огурец","category":"vegetables","storageClass":"FRESH_PRODUCE","defaultUnitId":"9dff34e1-3cfd-4ded-81e7-b2da183daa7c","nutritionKnown":true,"nutrition":{"kcal":15,"proteinG":0.8,"fatG":0.1,"carbsG":2.8,"confidence":"ESTIMATED"}},{"id":"a4359fe3-5327-4fb8-98d8-52b9b013d1e7","code":"pickled_cucumber","nameRu":"Огурец маринованный","category":"vegetables","storageClass":"CANNED","defaultUnitId":"9dff34e1-3cfd-4ded-81e7-b2da183daa7c","nutritionKnown":true,"nutrition":{"kcal":16,"proteinG":0.8,"fatG":0.2,"carbsG":2.6,"confidence":"ESTIMATED"}}]
+
+[57] ERR plans.substituteIngredient -> status=404 code=NOT_FOUND msg=Приём пищи не найден
+    details: "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Приём пищи не найден\",\"requestId\":\"03cda8f3-abd7-4f0a-abd4-d46b89812a65\"}}"
+
+[58] OK  users.addPantry
+    {"id":"6c566258-b82b-4268-a39c-65918e1d7b5e","ingredientId":"2f9ac8f3-cc26-4509-9dda-c614c2337568","ingredientNameRu":"Огурец","quantityGrams":500,"expiryDate":"2026-12-20","isExpired":false,"addedAt":"2026-12-04T15:14:48.054Z"}
+
+[59] OK  users.pantry
+    [{"id":"6c566258-b82b-4268-a39c-65918e1d7b5e","ingredientId":"2f9ac8f3-cc26-4509-9dda-c614c2337568","ingredientNameRu":"Огурец","quantityGrams":500,"expiryDate":"2026-12-20","isExpired":false,"addedAt":"2026-12-04T15:14:48.054Z"}]
+
+[60] OK  users.updatePantry
+    {"id":"6c566258-b82b-4268-a39c-65918e1d7b5e","ingredientId":"2f9ac8f3-cc26-4509-9dda-c614c2337568","ingredientNameRu":"Огурец","quantityGrams":300,"expiryDate":"2026-12-20","isExpired":false,"addedAt":"2026-12-04T15:14:48.054Z"}
+
+[61] OK  users.updateWeight
+    {"weightKg":65.2,"kcalTarget":1939}
+
+[62] OK  users.updateDisplayName
+    {"displayName":"Прогон Web 2"}
+
+[63] OK  telegram.status
+    {"linked":false,"botUsername":null,"linkedAt":null,"lastSeenAt":null,"botConfigured":false}
+
+[64] ERR telegram.linkCode (ожидаем 503 INTEGRATION_UNAVAILABLE) -> status=503 code=INTEGRATION_UNAVAILABLE msg=Привязка Telegram недоступна: бот не настроен
+    details: {"requiredEnv":["TELEGRAM_BOT_TOKEN","TELEGRAM_BOT_USERNAME"]}
+
+[65] ERR telegram.unlink -> status=404 code=NOT_FOUND msg=Привязка Telegram не найдена
+    details: "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Привязка Telegram не найдена\",\"requestId\":\"f1cd78c7-6f93-47d8-972f-c8f679760b63\"}}"
+
+[66] OK  auth.sessions
+    [{"id":"16615d59-5f16-40d8-84db-472d9f506259","createdAt":"2026-12-04T15:14:47.290Z","expiresAt":"2026-12-18T15:14:47.290Z","userAgent":"545ea538461003efdc8c81c244531b003f6f26cf","current":true}]
+
+[67] OK  auth.revokeSession (не текущая)
+    {"skipped":true}
+
+[68] OK  users.exportData (ключи)
+    ["exportedAt","purposes","user","profile","preferences","allergens","dietaryRestrictions","personalExclusions","ingredientPreferences","pantry","favouriteRecipes","excludedRecipes","mealPlans","baskets","shoppingLists","notifications","consents","telegram","sessions"]
+
+[69] OK  plans.archive
+    {"archived":true}
+
+[70] OK  shopping.close
+    {"skipped":true}
+
+[71] OK  users.me (итог)
+    {"missingForPlan":[],"favourites":0}
+
+[72] OK  auth.logout
+    null
+
+[73] ERR auth.session (после выхода -> 401) -> status=401 code=UNAUTHORIZED msg=Требуется вход
+    details: "{\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Требуется вход\",\"requestId\":\"d70ee923-6ebf-4702-bfd2-f28d56c6f5c1\"}}"
+
+Прогон завершён.

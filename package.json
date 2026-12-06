@@ -1,0 +1,45 @@
+{
+  "name": "nutriweek",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NutriWeek — платформа планирования здорового питания и оптимизации продуктовой корзины",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"@nutriweek/api\" --filter \"@nutriweek/web\" dev",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "test:unit": "pnpm --filter \"@nutriweek/domain\" --filter \"@nutriweek/shared\" --filter \"@nutriweek/api\" test",
+    "test:e2e": "pnpm --filter \"@nutriweek/e2e\" test",
+    "db:generate": "pnpm --filter \"@nutriweek/api\" db:generate",
+    "db:migrate": "pnpm --filter \"@nutriweek/api\" db:migrate",
+    "db:deploy": "pnpm --filter \"@nutriweek/api\" db:deploy",
+    "db:seed": "pnpm --filter \"@nutriweek/api\" db:seed",
+    "db:reset": "pnpm --filter \"@nutriweek/api\" db:reset",
+    "verify": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.35.0",
+    "@types/node": "^24.3.0",
+    "eslint": "^9.35.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.42.0",
+    "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "argon2",
+      "esbuild",
+      "sharp",
+      "@playwright/test",
+      "@nestjs/core"
+    ]
+  }
+}

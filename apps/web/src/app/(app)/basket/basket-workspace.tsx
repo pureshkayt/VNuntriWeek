@@ -1,0 +1,288 @@
+'use client';
+
+import Link from 'next/link';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { type BasketItemDto, type BasketStoreDto, type BasketViewDto } from '@nutriweek/api-client';
+
+import { AvailabilityBadge, DemoCatalogNotice, PriceFreshness, SourceBadge, WarningsList } from '../../../components/data-honesty';
+import { Alert, ApiErrorNotice, Badge, Button, Card, EmptyState, PageHeader, Spinner, Stat } from '../../../components/ui';
+import { getApi } from '../../../lib/client-api';
+import { BASKET_SCOPE, SHOPPING_SCOPE, queryKeys } from '../../../lib/query-keys';
+import { formatDateTimeRu, formatGrams, formatRubles } from '../../../lib/format';
+
+/**
+ * Корзина последнего пересчёта активного плана (GET /baskets/latest/:planId).
+ * Все числа приходят из API в копейках; здесь ничего не пересчитывается «на глаз».
+ * Статусы, которые выдаёт API: COMPUTED (рассчитана), STALE (данные устарели после правок),
+ * INFEASIBLE (не укладывается в бюджет/наличие). Неизвестный статус показываем как есть.
+ */
+export function BasketWorkspace() {
+  const queryClient = useQueryClient();
+  const api = getApi();
+
+  const planQuery = useQuery({
+    queryKey: queryKeys.plans.current,
+    queryFn: () => api.plans.current(),
+  });
+
+  const plan = planQuery.data ?? null;
+
+  const basketQuery = useQuery({
+    queryKey: queryKeys.baskets.latest(plan?.id ?? ''),
+    queryFn: () => api.baskets.latest(plan?.id ?? ''),
+    enabled: Boolean(plan),
+  });
+
+  const recalc = useMutation({
+    mutationFn: () =>
+      api.baskets.recalc({
+        mealPlanId: plan?.id ?? '',
+        idempotencyKey: `web-basket-${Date.now()}`,
+      }),
+    onSuccess: (basket) => {
+      queryClient.setQueryData(queryKeys.baskets.latest(plan?.id ?? ''), basket);
+      void queryClient.invalidateQueries({ queryKey: BASKET_SCOPE });
+      void queryClient.invalidateQueries({ queryKey: SHOPPING_SCOPE });
+    },
+  });
+
+  return (
+    <>
+      <PageHeader
+        title="Корзина"
+        subtitle="Последний пересчёт корзины активного плана. Суммы — ответ API в рублях и копейках; если данных нет, API так и отвечает."
+        actions={
+          plan ? (
+            <Button disabled={recalc.isPending} onClick={() => recalc.mutate()}>
+              {recalc.isPending ? 'Пересчитываем…' : 'Пересчитать корзину'}
+            </Button>
+          ) : null
+        }
+      />
+
+      {planQuery.isPending ? <Spinner text="Загружаем активный план (GET /plans/current)…" /> : null}
+      {planQuery.error ? <ApiErrorNotice error={planQuery.error} /> : null}
+      {!plan && !planQuery.isPending && !planQuery.error ? (
+        <EmptyState title="Активного плана нет">
+          <p>
+            Корзина считается по рациону. Сначала соберите план на странице{' '}
+            <Link className="font-medium text-teal-800 underline" href="/plan">
+              «План»
+            </Link>
+            .
+          </p>
+        </EmptyState>
+      ) : null}
+
+      {recalc.error ? <ApiErrorNotice error={recalc.error} /> : null}
+      {recalc.data ? (
+        <Alert tone="ok">
+          API пересчитал корзину: итог {formatRubles(recalc.data.totalKopecks)}, статус {recalc.data.status}. Список покупок
+          обновлён вместе с корзиной.
+        </Alert>
+      ) : null}
+
+      {plan && basketQuery.isPending ? <Spinner text="Загружаем корзину (GET /baskets/latest/…)…" /> : null}
+      {basketQuery.error ? <ApiErrorNotice error={basketQuery.error} /> : null}
+
+      {plan && !basketQuery.isPending && !basketQuery.error && !basketQuery.data ? (
+        <EmptyState title="Для этого плана корзины ещё нет">
+          <p>Нажмите «Пересчитать корзину»: POST /baskets/recalc создаст первый расчёт по текущему рациону.</p>
+        </EmptyState>
+      ) : null}
+
+      {basketQuery.data ? <BasketView basket={basketQuery.data} /> : null}
+    </>
+  );
+}
+
+const STATUS_INFO: Record<string, { label: string; tone: 'ok' | 'warn' | 'danger' | 'info' | 'neutral'; hint: string }> = {
+  COMPUTED: {
+    label: 'Рассчитана',
+    tone: 'ok',
+    hint: 'Корзина актуальна: товары подобраны по текущим ценам, расчёт не менялся с последней правки.',
+  },
+  FRESH: {
+    label: 'Актуальна',
+    tone: 'ok',
+    hint: 'Корзина актуальна: расчёт соответствует текущему рациону и списку.',
+  },
+  STALE: {
+    label: 'Данные устарели',
+    tone: 'warn',
+    hint: 'Данные устарели после правок списка, пересчитайте корзину.',
+  },
+  INFEASIBLE: {
+    label: 'Не выполнима',
+    tone: 'danger',
+    hint: 'В текущих ограничениях (бюджет, наличие, минимальные заказы) корзина не собирается. Смотрите рекомендации ниже.',
+  },
+};
+
+function BasketView({ basket }: { basket: BasketViewDto }) {
+  const status = STATUS_INFO[basket.status] ?? {
+    label: basket.status,
+    tone: 'neutral' as const,
+    hint: 'API вернул статус, расшифровки которого в интерфейсе нет — показываем кодовое значение как есть.',
+  };
+
+  return (
+    <>
+      <Card title="Итог расчёта" description={`Рассчитано ${formatDateTimeRu(basket.computedAt)} · корзина id ${basket.id}`}>
+        <Alert tone={status.tone} title={`Статус: ${status.label} (${basket.status})`}>
+          <p>{status.hint}</p>
+        </Alert>
+
+        <DemoCatalogNotice usesDemoCatalog={basket.usesDemoCatalog} />
+        <PriceFreshness basket={basket} />
+        <WarningsList warnings={basket.warnings} />
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat label="Товары" value={formatRubles(basket.productsKopecks)} hint={`${basket.items.length} позиций`} />
+          <Stat label="Доставка" value={formatRubles(basket.deliveryKopecks)} hint="сумма по всем сетям" />
+          <Stat label="Всего" value={formatRubles(basket.totalKopecks)} hint={`нижняя граница оценки: ${formatRubles(basket.lowerBoundKopecks)}`} />
+          <Stat
+            label="Бюджет плана"
+            value={formatRubles(basket.budgetKopecks)}
+            hint={basket.withinBudget ? 'корзина укладывается в бюджет' : 'корзина выше бюджета плана'}
+          />
+        </div>
+
+        {basket.unmetDemands.length > 0 ? (
+          <Alert tone="warn" title={`Не покрыт спрос по ${basket.unmetDemands.length} ингредиентам`}>
+            <p>Таких товаров нет в ценах доступных сетей. Сервер не подставляет выдуманную цену:</p>
+            <ul className="list-disc pl-5 text-slate-700">
+              {basket.unmetDemands.map((demand) => (
+                <li key={demand.ingredientNameRu}>
+                  {demand.ingredientNameRu}: не хватает {formatGrams(demand.shortfallGrams)}
+                </li>
+              ))}
+            </ul>
+          </Alert>
+        ) : null}
+
+        {basket.shoppingListId ? (
+          <p className="text-sm">
+            <Link className="font-medium text-teal-800 underline" href={`/shopping-list?list=${encodeURIComponent(basket.shoppingListId)}`}>
+              Открыть связанный список покупок
+            </Link>
+          </p>
+        ) : null}
+      </Card>
+
+      <StoresBreakdown stores={basket.stores} />
+      <ItemsList items={basket.items} />
+      <Remediations remediations={basket.remediations} />
+    </>
+  );
+}
+
+function StoresBreakdown({ stores }: { stores: BasketStoreDto[] }) {
+  return (
+    <Card title={`Разбивка по сетям (${stores.length})`} description="Товары, доставка и минимальная сумма заказа по каждой сети из ответа API.">
+      {stores.length === 0 ? <p className="text-sm text-slate-600">API не вернул ни одной сети в этой корзине.</p> : null}
+      <ul className="space-y-2">
+        {stores.map((store) => (
+          <li key={store.retailerCode ?? store.retailerNameRu} className="rounded-lg border border-slate-200 p-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-medium">{store.retailerNameRu || 'Сеть не указана'}</span>
+              <span className="font-semibold">{formatRubles(store.subtotalKopecks)}</span>
+            </div>
+            <p className="mt-1 text-xs text-slate-600">
+              позиций: {store.itemCount} · доставка {formatRubles(store.deliveryKopecks)}
+              {store.minOrderKopecks === null
+                ? ' · минимум заказа API не задал'
+                : ` · минимум ${formatRubles(store.minOrderKopecks)} — ${store.minOrderMet ? 'выполнен' : 'НЕ выполнен'}`}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function ItemsList({ items }: { items: BasketItemDto[] }) {
+  return (
+    <Card title={`Позиции корзины (${items.length})`} description="Цены за упаковку и сумма позиции — из ответа API; устаревшие цены помечены.">
+      {items.length === 0 ? <p className="text-sm text-slate-600">В корзине нет позиций: API не вернул ни одного товара.</p> : null}
+      <ul className="space-y-2">
+        {items.map((item) => (
+          <li key={item.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="font-medium">{item.titleRu}</p>
+                <p className="text-xs text-slate-600">
+                  {item.ingredientNameRu ? `ингредиент: ${item.ingredientNameRu} · ` : ''}
+                  {item.retailerNameRu ?? 'сеть не указана'} · нужно {formatGrams(item.requiredGrams)}, покупаем{' '}
+                  {formatGrams(item.purchasedGrams)}
+                  {item.leftoverGrams > 0 ? `, остаток ${formatGrams(item.leftoverGrams)}` : ''}
+                  {item.fromPantry ? ' · частично из кладовой' : ''}
+                </p>
+                <p className="text-xs text-slate-600">{item.packageHint}</p>
+              </div>
+              <div className="text-right">
+                <p className="font-semibold">{formatRubles(item.lineTotalKopecks)}</p>
+                <p className="text-xs text-slate-600">
+                  {item.packages} × {formatRubles(item.unitPriceKopecks)}
+                </p>
+              </div>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <AvailabilityBadge availability={item.availability} confirmed={item.availabilityConfirmed} />
+              <SourceBadge sourceType={item.sourceType} />
+              {item.priceStale ? <Badge tone="warn">цена устарела</Badge> : null}
+              {item.priceFetchedAt ? <span className="text-xs text-slate-500">цена получена {formatDateTimeRu(item.priceFetchedAt)}</span> : null}
+            </div>
+            {item.reasons.length > 0 ? (
+              <ul className="mt-2 list-disc pl-5 text-xs text-slate-700">
+                {item.reasons.map((reason) => (
+                  <li key={`${item.id}-${reason.code}`}>{reason.messageRu}</li>
+                ))}
+              </ul>
+            ) : null}
+            {item.alternatives.length > 0 ? (
+              <details className="mt-2 text-xs text-slate-700">
+                <summary>Альтернативы от оптимизатора ({item.alternatives.length})</summary>
+                <ul className="mt-1 list-disc pl-5">
+                  {item.alternatives.map((alternative) => (
+                    <li key={alternative.productId}>
+                      {alternative.titleRu} ({alternative.retailerNameRu}): {formatRubles(alternative.lineTotalKopecks)} (
+                      {alternative.deltaKopecks <= 0 ? 'дешевле' : 'дороже'} на {formatRubles(Math.abs(alternative.deltaKopecks))}) —{' '}
+                      {alternative.reasonRu}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function Remediations({ remediations }: { remediations: BasketViewDto['remediations'] }) {
+  return (
+    <Card
+      title={`Рекомендации (${remediations.length})`}
+      description="Что сервер предлагает сделать, чтобы корзина сошлась: порции, бюджет или замена товаров."
+    >
+      {remediations.length === 0 ? (
+        <p className="text-sm text-slate-600">Рекомендаций нет: расчёт уже выполним в рамках ограничений.</p>
+      ) : (
+        <ul className="space-y-2">
+          {remediations.map((remediation, index) => (
+            <li key={`${remediation.subjectType}-${remediation.subjectId}-${index}`} className="rounded-lg border border-slate-200 p-3 text-sm">
+              <p className="font-medium">{remediation.messageRu}</p>
+              <p className="mt-0.5 text-xs text-slate-600">
+                тип: {remediation.kind}
+                {remediation.savingKopecks > 0 ? ` · экономия до ${formatRubles(remediation.savingKopecks)}` : ''}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}

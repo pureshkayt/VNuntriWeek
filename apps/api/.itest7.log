@@ -1,0 +1,79 @@
+﻿
+ RUN  v5.1.2 C:/Projects/nutriweek/apps/api
+
+pnpm.cmd : Loaded Prisma config from prisma.config.ts.
+At line:1 char:195
++ ... $env:PATH"; pnpm.cmd exec vitest run --config vitest.integration.conf ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Loaded Prisma c...isma.config.ts.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "nutriweek_test", schema "public" at "127.0.0.1:5432"
+
+3 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+ ❯ |api-integration| test/integration/reference.test.ts (12 tests | 2 failed) 495ms
+   ❯ reference directories (API + PostgreSQL) (12)
+     ✓ все справочники доступны без авторизации 29ms
+     ✓ GET /reference/enums отдаёт enum-значения и значения по умолчанию 2ms
+     ✓ GET /reference/allergens читает аллергены из таблицы allergens 4ms
+     ✓ GET /reference/restrictions отдаёт коды и признак жёсткости 2ms
+     ✓ GET /reference/units отдаёт перевод единиц в граммы и миллилитры 2ms
+     ✓ GET /reference/equipment и /reference/tags читают справочники 4ms
+     × GET /reference/ingredients: поиск без учёта регистра и БЖУ из таблицы 3ms
+     × GET /reference/ingredients: фильтр по категории и limit 4ms
+     ✓ GET /reference/ingredients проверяет query: limit 0 и limit 500 — 422 4ms
+     ✓ id ингредиента из справочника принимается шагом предпочтений 58ms
+     ✓ несуществующий ingredientId в предпочтениях — 422 со ссылкой на справочник 25ms
+     ✓ справочники не зависят от пользователя и не меняются между запросами 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |api-integration| test/integration/reference.test.ts > reference directories (API + PostgreSQL) > GET /reference
+/ingredients: поиск без учёта регистра и БЖУ из таблицы
+Error: expected 200 "OK", got 422 "Unprocessable Entity"
+ ❯ test/integration/reference.test.ts:113:86
+    111|
+    112|   it('GET /reference/ingredients: поиск без учёта регистра и БЖУ из та…
+    113|     const body = (await app.http().get(api('/reference/ingredients?q=о…
+       |                                                                                      ^
+    114|     const oats = body.find((row) => row.code === 'oat_flakes');
+    115|
+ ❯ Test._assertStatus ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:535:14
+ ❯ ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |api-integration| test/integration/reference.test.ts > reference directories (API + PostgreSQL) > GET /reference
+/ingredients: фильтр по категории и limit
+Error: expected 200 "OK", got 422 "Unprocessable Entity"
+ ❯ test/integration/reference.test.ts:129:98
+    127|     expect(grains.map((row) => row.code).sort()).toEqual(['buckwheat',…
+    128|
+    129|     const limited = (await app.http().get(api('/reference/ingredients?…
+       |                                                                                                  ^
+    130|     expect(limited).toHaveLength(2);
+    131|
+ ❯ Test._assertStatus ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:535:14
+ ❯ ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:591:13
+ ❯ Test._assertFunction ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:568:13
+ ❯ Test.assert ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:432:23
+ ❯ localAssert ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:382:38
+ ❯ Server.<anonymous> ../../node_modules/.pnpm/supertest@7.3.2/node_modules/supertest/lib/test.js:126:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Start at  14:31:30
+   Duration  3.67s (import 57%, tests 33%, transform 10%)
+

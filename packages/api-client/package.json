@@ -1,0 +1,30 @@
+{
+  "name": "@nutriweek/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Типизированный клиент NutriWeek API: транспорт, CSRF, нормализация ошибок, DTO ответов",
+  "main": "./dist/index.js",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "node ./node_modules/typescript/bin/tsc -p tsconfig.build.json",
+    "typecheck": "node ./node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "lint": "node ./node_modules/eslint/bin/eslint.js . --max-warnings=0",
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@nutriweek/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "eslint": "^9.35.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

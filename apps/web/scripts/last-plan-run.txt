@@ -1,0 +1,128 @@
+﻿API: http://127.0.0.1:3001/api/v1
+Пользователь: web.plan.1796398934121@example.com
+
+[1] OK  auth.register
+    {"user":{"id":"3cf44bdf-6dbd-4b87-a0d8-4d898c4789c8","email":"web.plan.1796398934121@example.com","displayName":"План-прогон","role":"USER","timezone":"Europe/Moscow","locale":"ru-RU","consentVersion":"2026-12","createdAt":"2026-12-04T15:42:14.195Z"}}
+
+[2] OK  reference.equipment (все)
+    [{"id":"d5584c45-ca8f-4a48-92e1-7ef0a42dab61","code":"blender","nameRu":"Блендер"},{"id":"c5cb7d70-9677-4f30-b52b-873528e9d934","code":"colander","nameRu":"Дуршлаг"},{"id":"125a1fae-bcba-4834-bf57-cc819d19e53b","code":"oven","nameRu":"Духовка"},{"id":"12a57bf4-5f9d-4cc3-b26c-7017261e523d","code":"saucepan","nameRu":"Кастрюля"},{"id":"f701452e-1161-4044-bf33-05d62f8d2e95","code":"pot_3l","nameRu":"Кастрюля 3 л"},{"id":"5b7c9420-1e8c-434d-89b1-db65573064f3","code":"kitchen_scale","nameRu":"Кухонные весы"},{"id":"417a02ee-ed13-4b2b-8bfa-6a38b3ccf3d5","code":"measuring_cup","nameRu":"Мерный стакан"},{"id":"01c74bb8-f396-4081-a7b4-abf4680131e6","code":"mixing_bowl","nameRu":"Миска для смешивания"},{"id":"e872f993-394b-4bdf-a43b-72006ffef156","code":"multicooker","nameRu":"Мультиварка"},{"id":"2c69dbd4-6be3-4ea7-99d3-035b5354a8be","code":"knife","nameRu":"Нож"},{"id":"ba1e0228-d5e3-4bfc-9100-2…[сокращено]
+
+[3] OK  retailers.list
+    {"retailers":[{"code":"magnit","nameRu":"Магнит","adapterKey":"magnit","providerKind":"DEMO","requiresApiKey":false,"adapterConfigured":false,"deliveryAvailable":true,"deliveryFeeRub":149,"minOrderRub":500,"isActive":true,"lastSyncAt":null,"syncStatus":null,"productsCount":40,"storesCount":2},{"code":"pyaterochka","nameRu":"Пятёрочка","adapterKey":"pyaterochka","providerKind":"DEMO","requiresApiKey":false,"adapterConfigured":false,"deliveryAvailable":true,"deliveryFeeRub":99,"minOrderRub":400,"isActive":true,"lastSyncAt":null,"syncStatus":null,"productsCount":29,"storesCount":2},{"code":"samokat","nameRu":"Самokat","adapterKey":"samokat","providerKind":"DEMO","requiresApiKey":false,"adapterConfigured":false,"deliveryAvailable":true,"deliveryFeeRub":0,"minOrderRub":300,"isActive":true,"lastSyncAt":null,"syncStatus":null,"productsCount":28,"storesCount":1},{"code":"yarche","nameRu":"Ящерка…[сокращено]
+
+[4] OK  catalog.stores(Москва)
+    {"stores":[{"id":"c0bf97d6-591b-4254-910d-34dad84a0aa6","retailerCode":"magnit","retailerNameRu":"Магнит","externalStoreId":"mgn-msk-002","nameRu":"Магнит у дома, Ленинский проспект, 110","city":"Москва","region":"Москва"},{"id":"b4ebaaca-4934-48f4-95c2-c6b2831cfdc6","retailerCode":"magnit","retailerNameRu":"Магнит","externalStoreId":"mgn-msk-001","nameRu":"Магнит у дома, ул. Академика Янгеля, 7","city":"Москва","region":"Москва"},{"id":"cefd8990-e8d9-4a2a-8efa-ec1198db3627","retailerCode":"pyaterochka","retailerNameRu":"Пятёрочка","externalStoreId":"p5-msk-002","nameRu":"Пятёрочка, ул. Вавилова, 15","city":"Москва","region":"Москва"},{"id":"7dbbd6cf-be0a-4d7f-9d03-5740526f5708","retailerCode":"pyaterochka","retailerNameRu":"Пятёрочка","externalStoreId":"p5-msk-001","nameRu":"Пятёрочка, ул. Миклухо-Маклая, 8","city":"Москва","region":"Москва"},{"id":"595d11f6-962c-4176-a4ed-6a6726096ee5"…[сокращено]
+
+[5] OK  users.saveProfile
+    {"birthDate":"1990-05-15","ageYears":36,"sex":"FEMALE","heightCm":168,"weightKg":64.5,"weightUpdatedAt":"2026-12-04T15:42:14.226Z","activityLevel":"LIGHT","jobActivity":"MIXED","trainingPerWeek":2,"trainingIntensity":"LOW","isPregnantOrLactating":false,"hasChronicDisease":false,"hasEatingDisorderHistory":false,"medicalNote":null,"updatedAt":"2026-12-04T15:42:14.226Z"}
+
+[6] OK  users.savePreferences
+    {"goals":["BALANCED"],"cuisines":["HOME","EVERYDAY"],"spiceLevel":2,"varietyLevel":5,"maxCookMinutesPerMeal":90,"maxCookMinutesPerDay":300,"complexityAllowance":["EASY","MEDIUM","HARD"],"maxRepeatSameRecipePerWeek":5,"householdSize":1,"mealsPerDay":3,"useBreakfast":true,"useLunch":true,"useDinner":true,"useSnacks":true,"batchCooking":false,"weeklyBudgetKopecks":600000,"budgetPerPerson":false,"allowMultiStore":true,"includeDeliveryInBudget":true,"preferredRetailers":[],"city":null,"selectedStoreIds":[],"equipmentCodes":[],"dislikedCategories":[],"favouriteIngredientIds":[],"dislikedIngredientIds":[],"onboardingStep":2,"onboardingCompletedAt":null}
+
+[7] OK  users.saveRestrictions (пусто)
+    {"allergens":[],"restrictions":[]}
+
+[8] OK  users.saveOrganization (всё оборудование)
+    {"goals":["BALANCED"],"cuisines":["HOME","EVERYDAY"],"spiceLevel":2,"varietyLevel":5,"maxCookMinutesPerMeal":90,"maxCookMinutesPerDay":300,"complexityAllowance":["EASY","MEDIUM","HARD"],"maxRepeatSameRecipePerWeek":5,"householdSize":2,"mealsPerDay":3,"useBreakfast":true,"useLunch":true,"useDinner":true,"useSnacks":false,"batchCooking":true,"weeklyBudgetKopecks":600000,"budgetPerPerson":false,"allowMultiStore":true,"includeDeliveryInBudget":true,"preferredRetailers":[],"city":null,"selectedStoreIds":[],"equipmentCodes":["blender","colander","oven","saucepan","pot_3l","kitchen_scale","measuring_cup","mixing_bowl","multicooker","knife","peeler","steam_basket","cutting_board","skillet","pan_fry_pan","grater","baking_dish"],"dislikedCategories":[],"favouriteIngredientIds":[],"dislikedIngredientIds":[],"onboardingStep":5,"onboardingCompletedAt":null}
+
+[9] OK  users.saveBudgetRetailers (все сети, все магазины)
+    {"goals":["BALANCED"],"cuisines":["HOME","EVERYDAY"],"spiceLevel":2,"varietyLevel":5,"maxCookMinutesPerMeal":90,"maxCookMinutesPerDay":300,"complexityAllowance":["EASY","MEDIUM","HARD"],"maxRepeatSameRecipePerWeek":5,"householdSize":2,"mealsPerDay":3,"useBreakfast":true,"useLunch":true,"useDinner":true,"useSnacks":false,"batchCooking":true,"weeklyBudgetKopecks":900000,"budgetPerPerson":false,"allowMultiStore":true,"includeDeliveryInBudget":true,"preferredRetailers":["magnit","pyaterochka","samokat","yarche"],"city":"Москва","selectedStoreIds":["c0bf97d6-591b-4254-910d-34dad84a0aa6","b4ebaaca-4934-48f4-95c2-c6b2831cfdc6","cefd8990-e8d9-4a2a-8efa-ec1198db3627","7dbbd6cf-be0a-4d7f-9d03-5740526f5708","595d11f6-962c-4176-a4ed-6a6726096ee5","51f6708d-ac26-49b7-89a4-79ac001e5f93"],"equipmentCodes":["blender","colander","oven","saucepan","pot_3l","kitchen_scale","measuring_cup","mixing_bowl","mu…[сокращено]
+
+[10] OK  users.completeOnboarding
+    {"user":{"id":"3cf44bdf-6dbd-4b87-a0d8-4d898c4789c8","email":"web.plan.1796398934121@example.com","displayName":"План-прогон","role":"USER","timezone":"Europe/Moscow","locale":"ru-RU","createdAt":"2026-12-04T15:42:14.195Z"},"profile":{"birthDate":"1990-05-15","ageYears":36,"sex":"FEMALE","heightCm":168,"weightKg":64.5,"weightUpdatedAt":"2026-12-04T15:42:14.226Z","activityLevel":"LIGHT","jobActivity":"MIXED","trainingPerWeek":2,"trainingIntensity":"LOW","isPregnantOrLactating":false,"hasChronicDisease":false,"hasEatingDisorderHistory":false,"medicalNote":null,"updatedAt":"2026-12-04T15:42:14.226Z"},"preferences":{"goals":["BALANCED"],"cuisines":["HOME","EVERYDAY"],"spiceLevel":2,"varietyLevel":5,"maxCookMinutesPerMeal":90,"maxCookMinutesPerDay":300,"complexityAllowance":["EASY","MEDIUM","HARD"],"maxRepeatSameRecipePerWeek":5,"householdSize":2,"mealsPerDay":3,"useBreakfast":true,"useLunch"…[сокращено]
+
+[11] OK  plans.generate (7 дней)
+    {"id":"f7e51300-27ea-4bcb-9aee-fca088ed4787","version":1,"status":"ACTIVE","startDate":"2026-11-30","daysCount":7,"householdSize":2,"budgetKopecks":900000,"usesDemoCatalog":false,"inputChecksum":"1e10979763be856e","generator":"sequential-deterministic-v1","optimalGuaranteed":false,"target":{"basis":["Возраст на 2026-12-04: 36 лет","базовая активность 1.375","работа +0","тренировки 2/нед × LOW = 0.05","профиль БЖУ: active","формула: Mifflin–St Jeor"],"goals":["BALANCED"],"macros":{"fatG":64,"carbsG":193,"fatPct":30,"carbsPct":40,"proteinG":145,"proteinPct":30},"allowed":true,"bmrKcal":1354,"notices":["Расчёт носит информационный характер и не является медицинской рекомендацией.","Ориентиры приблизительны: формула Mifflin–St Jeor оценивает энергетический обмен, а не измеряет его.","При заболеваниях, беременности и лактации необходима консультация врача или диетолога."],"ageYears":36,"tdeeK…[сокращено]
+
+     сводка плана: {"keys":["id","version","status","startDate","daysCount","householdSize","budgetKopecks","usesDemoCatalog","inputChecksum","generator","optimalGuaranteed","target","safetyNotices","warnings","nutrition","energyCoverage","perPersonPerDay","cookMinutesPerDay","days","rejectedCandidatesSample","decisionLogSample","createdAt"],"id":"f7e51300-27ea-4bcb-9aee-fca088ed4787","status":"ACTIVE","startDate":"2026-11-30","daysCount":7,"householdSize":2,"budgetKopecks":900000,"usesDemoCatalog":false,"optimalGuaranteed":false,"generator":"sequential-deterministic-v1","version":1,"target":{"basis":["Возраст на 2026-12-04: 36 лет","базовая активность 1.375","работа +0","тренировки 2/нед × LOW = 0.05","профиль БЖУ: active","формула: Mifflin–St Jeor"],"goals":["BALANCED"],"macros":{"fatG":64,"carbsG":193,"fatPct":30,"carbsPct":40,"proteinG":145,"proteinPct":30},"allowed":true,"bmrKcal":1354,"notices":["Расчёт носит информационный характер и не является медицинской рекомендацией.","Ориентиры приблизительны: формула Mifflin–St Jeor оценивает энергетический обмен, а не измеряет его.","При заболеваниях, беременности и лактации необходима консультация врача или диетолога."],"ageYears":36,"tdeeKcal":1929,"kcalTarget":1929,"approximate":true,"formulaName":"MIFFLIN_ST_JEOR","activityFactor":1.425,"blockedReasons":[]},"safetyNotices":["Расчёт носит информационный характер и не является медицинской рекомен
+     план.energyCoverage = 0.2
+     план.perPersonPerDay = {"fatG":14,"kcal":382,"carbsG":40,"proteinG":24}
+     план.cookMinutesPerDay = [{"minutes":48,"dayIndex":0},{"minutes":130,"dayIndex":1},{"minutes":70,"dayIndex":2},{"minutes":128,"dayIndex":3},{"minutes":110,"dayIndex":4},{"minutes":100,"dayIndex":5},{"minutes":180,"dayIndex":6}]
+     план.nutrition = {"exact":false,"total":{"fatG":194,"kcal":5348,"carbsG":556,"proteinG":334},"servings":7,"perServing":{"fatG":28,"kcal":764,"carbsG":79,"proteinG":48},"unknownShare":0}
+     план.rejectedCandidatesSample = [{"slot":"BREAKFAST","reason":"оценка 1.1843 ниже выбранной 1.2241","dayIndex":0,"recipeId":"fa7828e6-a7d6-45a3-a5f5-6c69a8e23f07"},{"slot":"BREAKFAST","reason":"оценка 1.1317 ниже выбранной 1.2241","dayIndex":0,"recipeId":"9c5a7502-872c-4700-b121-c481f715aca8"},{"slot":"LUNCH","reason":"оценка 1.2076 ниже выбранной 1.2341","dayIndex":0,"recipeId":"320e21c8-4403-4d8f-83f8-5ff2363a0104"},{"slot":"LUNCH","reason":"оценка 1.1585 ниже выбранной 1.2341","dayIndex":0,"recipeId":"a37abbcf-f817-4ea2-8e4
+     план.decisionLogSample = [{"code":"PREFERENCE_MATCH","messageRu":"завтрак, день 1: Бутерброд с яйцом и овощами — оценка 1.2241 (предпочтения 0.075, разнообразие 1, соответствие БЖУ 0.859, время 0.856)","subjectId":"0:BREAKFAST:6eeb38e5-2488-43fe-abd3-511090f980b0","subjectType":"meal"},{"code":"PREFERENCE_MATCH","messageRu":"обед, день 1: Салат с тунцом, фасолью и овощами — оценка 1.2341 (предпочтения 0.075, разнообразие 1, соответствие БЖУ 0.889, время 0.833)","subjectId":"0:LUNCH:85295847-fbe8-4c5e-bd8d-32f1c25d409d",
+     план.safetyNotices = ["Расчёт носит информационный характер и не является медицинской рекомендацией.","Ориентиры приблизительны: формула Mifflin–St Jeor оценивает энергетический обмен, а не измеряет его.","При заболеваниях, беременности и лактации необходима консультация врача или диетолога."]
+     план.warnings = ["План покрывает 20% целевой калорийности: 764 ккал в сутки на домохозяйство из 2 человек при расчётной цели 3858 ккал. Порции автоматически не менялись: увеличьте порции в редакторе плана или добавьте перекус.","завтрак: 297 ккал в сутки на домохозяйство вместо 965 ккал (31% цели) — увеличьте порции до 6 или выберите более сытное блюдо.","обед: 261 ккал в сутки на домохозяйство вместо 1543 ккал (17% цели) — увеличьте порции до 12 или выберите более сытное блюдо.","ужин: 206 ккал в сутки на домо
+
+[12] OK  baskets.latest(planId) до пересчёта
+    null
+
+[13] OK  baskets.recalc
+    {"id":"34b2457f-d334-44b0-bad9-799c554d1a3c","mealPlanId":"f7e51300-27ea-4bcb-9aee-fca088ed4787","status":"COMPUTED","totalKopecks":762070,"productsKopecks":737270,"deliveryKopecks":24800,"budgetKopecks":900000,"withinBudget":true,"isFeasible":true,"lowerBoundKopecks":134753,"optimalGuaranteed":false,"usesDemoCatalog":true,"computedAt":"2026-12-04T15:42:14.557Z","stores":[{"retailerCode":"magnit","retailerNameRu":"Магнит","itemCount":15,"subtotalKopecks":188650,"deliveryKopecks":14900,"minOrderKopecks":50000,"minOrderMet":true},{"retailerCode":"pyaterochka","retailerNameRu":"Пятёрочка","itemCount":19,"subtotalKopecks":274800,"deliveryKopecks":9900,"minOrderKopecks":40000,"minOrderMet":true},{"retailerCode":"samokat","retailerNameRu":"Самokat","itemCount":13,"subtotalKopecks":189870,"deliveryKopecks":0,"minOrderKopecks":30000,"minOrderMet":true},{"retailerCode":"yarche","retailerNameRu":"…[сокращено]
+     корзина.unmetDemands = []
+     корзина.remediations = []
+     корзина.priceFreshness = {"staleCount":0,"oldestFetchedAt":"2026-12-04T09:42:40.900Z","newestFetchedAt":"2026-12-04T09:42:41.219Z"}
+     корзина.warnings = []
+     корзина.stores = [{"retailerCode":"magnit","retailerNameRu":"Магнит","itemCount":15,"subtotalKopecks":188650,"deliveryKopecks":14900,"minOrderKopecks":50000,"minOrderMet":true},{"retailerCode":"pyaterochka","retailerNameRu":"Пятёрочка","itemCount":19,"subtotalKopecks":274800,"deliveryKopecks":9900,"minOrderKopecks":40000,"minOrderMet":true},{"retailerCode":"samokat","retailerNameRu":"Самokat","itemCount":13,"subtotalKopecks":189870,"deliveryKopecks":0,"minOrderKopecks":30000,"minOrderMet":true},{"retailerCode":"yarche","retailerNameRu":"Ящерка","itemCount":5,"subtotalKopecks":83950,"deliveryKopecks":0,"minOrde
+     корзина.items = [{"id":"064626c1-49fe-48d0-b9e0-40f3f8af93cb","productId":"ad1f903a-b3d6-4f92-a6c6-43e61dacbce8","titleRu":"Смесь сухих трав (базилик, орегано), 40 г","ingredientNameRu":"Смесь сухих трав (базилик, орегано)","retailerCode":"yarche","retailerNameRu":"Ящерка","packages":1,"packageHint":"40 г","unitPriceKopecks":325,"lineTotalKopecks":12990,"requiredGrams":1,"purchasedGrams":40,"leftoverGrams":39,"fromPantry":false,"priceFetchedAt":"2026-12-04T09:42:41.219Z","priceStale":false,"sourceType":"DEMO","availability":"IN_STOCK","availabilityConfirmed":false,"reasons":[{"code":"CHEAPEST_TOTAL_PACKAGE","
+
+[14] OK  baskets.byId
+    {"id":"34b2457f-d334-44b0-bad9-799c554d1a3c","mealPlanId":"f7e51300-27ea-4bcb-9aee-fca088ed4787","status":"COMPUTED","totalKopecks":762070,"productsKopecks":737270,"deliveryKopecks":24800,"budgetKopecks":900000,"withinBudget":true,"isFeasible":true,"lowerBoundKopecks":134753,"optimalGuaranteed":false,"usesDemoCatalog":true,"computedAt":"2026-12-04T15:42:14.564Z","stores":[{"retailerCode":"pyaterochka","retailerNameRu":"Пятёрочка","itemCount":19,"subtotalKopecks":274800,"deliveryKopecks":9900,"minOrderKopecks":40000,"minOrderMet":true},{"retailerCode":"samokat","retailerNameRu":"Самokat","itemCount":13,"subtotalKopecks":189870,"deliveryKopecks":0,"minOrderKopecks":30000,"minOrderMet":true},{"retailerCode":"magnit","retailerNameRu":"Магнит","itemCount":15,"subtotalKopecks":188650,"deliveryKopecks":14900,"minOrderKopecks":50000,"minOrderMet":true},{"retailerCode":"yarche","retailerNameRu":"…[сокращено]
+
+[15] OK  baskets.latest(planId) после пересчёта
+    {"id":"34b2457f-d334-44b0-bad9-799c554d1a3c","mealPlanId":"f7e51300-27ea-4bcb-9aee-fca088ed4787","status":"COMPUTED","totalKopecks":762070,"productsKopecks":737270,"deliveryKopecks":24800,"budgetKopecks":900000,"withinBudget":true,"isFeasible":true,"lowerBoundKopecks":134753,"optimalGuaranteed":false,"usesDemoCatalog":true,"computedAt":"2026-12-04T15:42:14.564Z","stores":[{"retailerCode":"pyaterochka","retailerNameRu":"Пятёрочка","itemCount":19,"subtotalKopecks":274800,"deliveryKopecks":9900,"minOrderKopecks":40000,"minOrderMet":true},{"retailerCode":"samokat","retailerNameRu":"Самokat","itemCount":13,"subtotalKopecks":189870,"deliveryKopecks":0,"minOrderKopecks":30000,"minOrderMet":true},{"retailerCode":"magnit","retailerNameRu":"Магнит","itemCount":15,"subtotalKopecks":188650,"deliveryKopecks":14900,"minOrderKopecks":50000,"minOrderMet":true},{"retailerCode":"yarche","retailerNameRu":"…[сокращено]
+
+[16] OK  shopping.lists
+    [{"id":"0aab8252-909a-486c-9006-05b082371602","createdAt":"2026-12-04T15:42:14.591Z","closedAt":null,"itemCount":52,"totalKopecks":737270}]
+
+[17] OK  shopping.view(listId)
+    {"id":"0aab8252-909a-486c-9006-05b082371602","mealPlanId":"f7e51300-27ea-4bcb-9aee-fca088ed4787","basketId":"34b2457f-d334-44b0-bad9-799c554d1a3c","createdAt":"2026-12-04T15:42:14.591Z","closedAt":null,"itemCount":52,"checkedCount":0,"excludedCount":0,"totalKopecks":737270,"groups":[{"retailerCode":"magnit","retailerNameRu":"Магнит","subtotalKopecks":188650,"deliveryKopecks":14900,"minOrderKopecks":50000,"minOrderMet":true,"items":[{"id":"5f33a791-7d93-4cdb-8c45-58b9511f0d53","nameRu":"Чечевица зелёная, 400 г","quantityText":"1 шт × Чечевица зелёная","neededForRecipes":["1 × Чечевица зелёная, 400 г покрывает 40 г: 113 ₽ — лучший вариант по цене с учётом остатка","Избыток упаковки 360 г — частично пойдёт на следующие дни","Чечевица зелёная, 400 г: демонстрационный каталог (DEMO-каталог NutriWeek)"],"isChecked":false,"isExcluded":false,"packages":1,"lineTotalKopecks":11290,"productId":"6a3…[сокращено]
+
+[18] OK  shopping.updateItem isChecked
+    {"id":"5f33a791-7d93-4cdb-8c45-58b9511f0d53","isChecked":true,"isExcluded":false,"quantityText":"1 шт × Чечевица зелёная"}
+
+[19] OK  shopping.updateItem excluded
+    {"id":"5f33a791-7d93-4cdb-8c45-58b9511f0d53","isChecked":true,"isExcluded":true,"quantityText":"1 шт × Чечевица зелёная"}
+
+[20] OK  shopping.updateItem packages=3
+    {"id":"5f33a791-7d93-4cdb-8c45-58b9511f0d53","isChecked":true,"isExcluded":true,"quantityText":"3 шт × 400 г"}
+
+[21] OK  catalog.products({q:"огурец"}) для замены
+    {"items":[],"total":0,"limit":30,"retailerCodes":["magnit","pyaterochka","samokat","yarche"],"isDemoCatalog":false}
+
+[22] OK  shopping.view после правок
+    {"id":"0aab8252-909a-486c-9006-05b082371602","mealPlanId":"f7e51300-27ea-4bcb-9aee-fca088ed4787","basketId":"34b2457f-d334-44b0-bad9-799c554d1a3c","createdAt":"2026-12-04T15:42:14.591Z","closedAt":null,"itemCount":52,"checkedCount":1,"excludedCount":1,"totalKopecks":725980,"groups":[{"retailerCode":"magnit","retailerNameRu":"Магнит","subtotalKopecks":177447,"deliveryKopecks":14900,"minOrderKopecks":50000,"minOrderMet":true,"items":[{"id":"5f33a791-7d93-4cdb-8c45-58b9511f0d53","nameRu":"Чечевица зелёная, 400 г","quantityText":"3 шт × 400 г","neededForRecipes":["1 × Чечевица зелёная, 400 г покрывает 40 г: 113 ₽ — лучший вариант по цене с учётом остатка","Избыток упаковки 360 г — частично пойдёт на следующие дни","Чечевица зелёная, 400 г: демонстрационный каталог (DEMO-каталог NutriWeek)"],"isChecked":true,"isExcluded":true,"packages":3,"lineTotalKopecks":0,"productId":"6a380d70-2ae1-4c3e-9…[сокращено]
+
+[23] OK  shopping.close
+    {"closed":true}
+
+[24] OK  recipes.search (category MAIN) для замены приёма
+    {"items":[{"id":"7948a6c4-3004-4e8a-911c-0ac79e7ef1d5","slug":"baked-chicken-fillet-with-buckwheat","titleRu":"Запечённое куриное филе с гречкой","descriptionRu":"Белковая база недельного меню: куриное филе в духовке с гречкой и морковью. Подходит для контейнеров.","category":"MAIN","cuisine":"русская","servingsDefault":4,"cookMinutes":40,"prepMinutes":15,"difficulty":"EASY","isVegetarian":false,"isVegan":false,"tags":["batch_cooking","gluten_free","high_protein","meal_prep"],"imageKey":null,"nutritionPerServing":{"kcal":117,"proteinG":10,"fatG":3,"carbsG":13},"nutritionExact":false,"unknownShare":0,"safeForUser":true,"unsafeReasons":[]},{"id":"629519a5-01c8-48bf-acc7-88fe2184f9d2","slug":"beef-goulash-with-buckwheat","titleRu":"Гуляш из говядины с гречкой","descriptionRu":"Гуляш с томатной пастой и луком, подаётся с гречкой. Готовится впрок на 2–3 порции.","category":"MAIN","cuisine":"в…[сокращено]
+
+[25] OK  plans.setServings
+    {"id":"48b9ede6-f6f8-4de5-b112-35f867a1d791","servings":4}
+
+[26] OK  recipes.bySlug (карточка блюда приёма)
+    {"id":"85295847-fbe8-4c5e-bd8d-32f1c25d409d","slug":"tuna-bean-salad","titleRu":"Салат с тунцом, фасолью и овощами","descriptionRu":"Белковый салат из консервированного тунца и красной фасоли. Собирается за 15 минут, хорошо хранится сутки.","category":"SALAD","cuisine":"домашняя","servingsDefault":2,"cookMinutes":0,"prepMinutes":15,"difficulty":"EASY","isVegetarian":false,"isVegan":false,"tags":["gluten_free","high_protein","meal_prep"],"imageKey":null,"nutritionPerServing":{"kcal":180,"proteinG":19,"fatG":5,"carbsG":16},"nutritionExact":false,"unknownShare":0,"ingredients":[{"id":"9809ad76-4578-40c3-8134-cd006215b41e","ingredientId":"97d85449-3580-4248-a21e-99c8a498e2e5","nameRu":"Тунец консервированный (в собственном соку)","quantity":100,"unit":"грамм","isOptional":false,"isMain":true,"note":null},{"id":"1bcfd9a1-5729-4aa9-a39b-0dc2c31c8cad","ingredientId":"998165cf-fabc-443f-86f9-97a…[сокращено]
+
+[27] OK  plans.substituteIngredient
+    {"id":"e1d5be61-a0c7-41bf-9c42-51d2a9233964","ingredientId":"998165cf-fabc-443f-86f9-97aa1f48af59","nameRu":"Фасоль красная сушёная"}
+
+[28] OK  plans.replaceMeal с recipeId
+    {"keys":["id","recipeId","titleRu","isManual"],"meal":null}
+
+[29] ERR plans.replaceMeal с excludeRecipeIds -> status=404 code=NOT_FOUND msg=Нужен recipeId: автоматический подбор замены выполняется при генерации рациона
+    details: "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Нужен recipeId: автоматический подбор замены выполняется при генерации рациона\",\"requestId\":\"4a226007-cd96-41a6-8599-63895a0f7c85\"}}"
+
+[30] OK  plans.excludeMeal
+    {"removed":true,"recipeId":"7948a6c4-3004-4e8a-911c-0ac79e7ef1d5"}
+
+[31] OK  plans.byId после правок
+    {"version":1,"status":"ACTIVE","days":7,"firstDayMeals":["BREAKFAST:Бутерброд с яйцом и овощами:2 порц","DINNER:Брокколи с чесноком на гарнир:2 порц"]}
+
+[32] OK  baskets.recalc после правок плана
+    {"id":"f6fad020-113e-41e7-ab66-cd3a7cbca47a","mealPlanId":"f7e51300-27ea-4bcb-9aee-fca088ed4787","status":"COMPUTED","totalKopecks":734590,"productsKopecks":709790,"deliveryKopecks":24800,"budgetKopecks":900000,"withinBudget":true,"isFeasible":true,"lowerBoundKopecks":118621,"optimalGuaranteed":false,"usesDemoCatalog":true,"computedAt":"2026-12-04T15:42:14.840Z","stores":[{"retailerCode":"magnit","retailerNameRu":"Магнит","itemCount":15,"subtotalKopecks":188650,"deliveryKopecks":14900,"minOrderKopecks":50000,"minOrderMet":true},{"retailerCode":"pyaterochka","retailerNameRu":"Пятёрочка","itemCount":17,"subtotalKopecks":247320,"deliveryKopecks":9900,"minOrderKopecks":40000,"minOrderMet":true},{"retailerCode":"samokat","retailerNameRu":"Самokat","itemCount":13,"subtotalKopecks":189870,"deliveryKopecks":0,"minOrderKopecks":30000,"minOrderMet":true},{"retailerCode":"yarche","retailerNameRu":"…[сокращено]
+
+[33] OK  plans.generate повторно (тот же idempotencyKey)
+    {"id":"63ca6938-5d09-43c4-aecb-29d50f2b0cce","version":2}
+
+[34] OK  plans.generate (14 дней, бюджет маленький)
+    {"id":"3e69ed85-1063-4e71-bf21-995d07984e45","warnings":["План покрывает 19% целевой калорийности: 1499 ккал в сутки на домохозяйство из 4 человек при расчётной цели 7716 ккал. Порции автоматически не менялись: увеличьте порции в редакторе плана или добавьте перекус.","завтрак: 608 ккал в сутки на домохозяйство вместо 1929 ккал (32% цели) — увеличьте порции до 12 или выберите более сытное блюдо.","обед: 425 ккал в сутки на домохозяйство вместо 3086 ккал (14% цели) — увеличьте порции до 12 или выберите более сытное блюдо.","ужин: 467 ккал в сутки на домохозяйство вместо 2701 ккал (17% цели) — увеличьте порции до 12 или выберите более сытное блюдо."],"optimalGuaranteed":false,"rejected":[{"slot":"BREAKFAST","reason":"оценка 1.1741 ниже выбранной 1.2241","dayIndex":0,"recipeId":"fa7828e6-a7d6-45a3-a5f5-6c69a8e23f07"},{"slot":"BREAKFAST","reason":"оценка 1.1317 ниже выбранной 1.2241","dayInd…[сокращено]
+
+[35] OK  plans.current (активный план после повторной генерации)
+    {"id":"3e69ed85-1063-4e71-bf21-995d07984e45","daysCount":14,"version":3}
+
+[36] OK  auth.logout
+    null
+
+Прогон цепочки завершён.

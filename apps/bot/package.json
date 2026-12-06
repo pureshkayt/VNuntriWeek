@@ -1,0 +1,27 @@
+{
+  "name": "@nutriweek/bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Telegram-бот NutriWeek: привязка Telegram-аккаунта к аккаунту платформы через внутренние эндпоинты API",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "node ./node_modules/typescript/bin/tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "typecheck": "node ./node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "lint": "node ./node_modules/eslint/bin/eslint.js . --max-warnings=0",
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@nutriweek/shared": "workspace:*",
+    "dotenv": "^18.0.10",
+    "telegraf": "^4.16.3",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "eslint": "^9.35.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,101 @@
+﻿
+ RUN  v5.1.2 C:/Projects/nutriweek/apps/api
+
+pnpm.cmd : Loaded Prisma config from prisma.config.ts.
+At line:1 char:282
++ ... $env:PATH"; pnpm.cmd exec vitest run --config vitest.integration.conf ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Loaded Prisma c...isma.config.ts.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "nutriweek_test", schema "public" at "127.0.0.1:5432"
+
+3 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+ ❯ |api-integration| test/integration/users.onboarding.flow.test.ts (21 tests | 3 failed) 1036ms
+   ❯ users onboarding flow (API + PostgreSQL) (21)
+     ✓ без онбординга POST /users/me/onboarding/complete — 422 со списком недостающих шагов 78ms
+     ✓ шаг 1 PUT /users/me/profile: профиль сохраняется, возраст считается по дате рождения 17ms
+     ✓ шаг 1 отклоняет профиль без роста и веса (422, деталь у heightCm) 3ms
+     ✓ шаг 1 отклоняет невозможную дату рождения (422) 3ms
+     ✓ шаг 2–3 PUT /users/me/preferences: цели и предпочтения, defaults применяются 16ms
+     ✓ шаг 2–3 отклоняет несуществующий продукт (422) 3ms
+     ✓ шаг 4 PUT /users/me/restrictions: аллергии с тяжестью, коды ограничений, личные исключения 21ms
+     × шаг 4 отклоняет неизвестный id аллергии (422) 10ms
+     ✓ шаг 4 отклоняет валидный enum, которого нет в справочнике ограничений (422) 3ms
+     × шаг 5 PUT /users/me/organization: домохозяйство и оборудование 8ms
+     × шаг 6 PUT /users/me/budget-retailers: бюджет, город, магазины и «уже есть дома» 15ms
+     ✓ шаг 6 отклоняет несуществующую сеть (422) и подсказывает, где смотреть список 3ms
+     ✓ POST /users/me/onboarding/complete после всех шагов: шаг 7 и отметка времени 17ms
+     ✓ кладовка: добавление, суммирование повтора, срок годности 15ms
+     ✓ кладовка: quantityGrams=0 через PATCH удаляет позицию 9ms
+     ✓ кладовка: DELETE убирает позицию, PATCH/DELETE чужой позиции — 404 36ms
+     ✓ кладовка: просроченный срок годности — 400, несуществующий продукт — 404, quantityGrams=0 в POST — 422 7ms
+     ✓ PATCH /users/me меняет отображаемое имя, PATCH /users/me/weight пересчитывает нормы 10ms
+     ✓ GET /users/me/export возвращает GDPR-выгрузку без паролей и токенов сессий 11ms
+     ✓ DELETE /users/me: soft-delete, отзыв сессий и невозможность повторного входа 49ms
+     ✓ после удаления аккаунта профиль не доступен даже напрямую по id (404) 29ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |api-integration| test/integration/users.onboarding.flow.test.ts > users onboarding flow (API + PostgreSQL) > ша
+г 4 отклоняет неизвестный id аллергии (422)
+AssertionError: expected 'Неизвестные аллергены: ffffffff-ffff-…' to contain 'аллерги'
+
+Expected: "аллерги"
+Received: "Неизвестные аллергены: ffffffff-ffff-4fff-8fff-ffffffffffff. Используйте справочник GET /reference/allergens
+"
+
+ ❯ test/integration/users.onboarding.flow.test.ts:173:60
+    171|       .send({ allergenIds: ['ffffffff-ffff-4fff-8fff-ffffffffffff'] });
+    172|     expect(response.status).toBe(422);
+    173|     expect((response.body as ApiErrorBody).error?.message).toContain('…
+       |                                                            ^
+    174|   });
+    175|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |api-integration| test/integration/users.onboarding.flow.test.ts > users onboarding flow (API + PostgreSQL) > ша
+г 5 PUT /users/me/organization: домохозяйство и оборудование
+AssertionError: expected 4 to be greater than or equal to 5
+ ❯ test/integration/users.onboarding.flow.test.ts:203:40
+    201|     expect(preferences.batchCooking).toBe(true);
+    202|     expect(preferences.equipmentCodes).toEqual(['skillet', 'saucepan']…
+    203|     expect(preferences.onboardingStep).toBeGreaterThanOrEqual(5);
+       |                                        ^
+    204|   });
+    205|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |api-integration| test/integration/users.onboarding.flow.test.ts > users onboarding flow (API + PostgreSQL) > ша
+г 6 PUT /users/me/budget-retailers: бюджет, город, магазины и «уже есть дома»
+AssertionError: expected 5 to be 6 // Object.is equality
+
+- Expected
++ Received
+
+- 6
++ 5
+
+ ❯ test/integration/users.onboarding.flow.test.ts:230:40
+    228|     expect(preferences.preferredRetailers).toEqual(['magnit']);
+    229|     expect(preferences.selectedStoreIds).toEqual([storeId]);
+    230|     expect(preferences.onboardingStep).toBe(6);
+       |                                        ^
+    231|
+    232|     const pantry = await app.prisma.userPantryItem.findMany({ where: {…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 18 passed (21)
+   Start at  13:02:14
+   Duration  3.68s (tests 50%, import 42%, transform 7%)
+
