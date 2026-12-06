@@ -14,6 +14,10 @@ jobs:
   verify:
     name: Typecheck, unit-тесты, build
     runs-on: ubuntu-latest
+    env:
+      # prisma generate читает prisma.config.ts, который требует DATABASE_URL.
+      # В verify-джобе БД не используется — достаточно заглушки для валидации схемы.
+      DATABASE_URL: postgresql://nutriweek:nutriweek@localhost:5432/nutriweek_dev
     steps:
       - uses: actions/checkout@v4
 
@@ -46,6 +50,9 @@ jobs:
   integration:
     name: Интеграционные тесты API (PostgreSQL 17)
     runs-on: ubuntu-latest
+    env:
+      # Для prisma generate (validate-шаг конфигурации); реальные тесты ходят в TEST_DATABASE_URL.
+      DATABASE_URL: postgresql://nutriweek:nutriweek@localhost:5432/nutriweek_dev
     services:
       postgres:
         image: postgres:17
