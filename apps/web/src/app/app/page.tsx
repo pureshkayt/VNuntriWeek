@@ -42,6 +42,11 @@ export default async function AppOverviewPage() {
       <PageHeader
         title={`Обзор: ${me?.user.displayName ?? user.displayName}`}
         subtitle="Данные подтягиваются из вашего профиля: нормы, план, корзина и списки покупок."
+        actions={
+          <Link className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium" href="/onboarding">
+            Изменить профиль и данные расчёта
+          </Link>
+        }
       />
 
       {snapshot.error ? <ApiErrorNotice error={snapshot.error} /> : null}

@@ -32,8 +32,8 @@ export default async function OnboardingPage() {
     snapshot = null;
   }
 
-  if (snapshot?.preferences?.onboardingCompletedAt) redirect('/app');
-
+  // Мастер доступен и завершённым пользователям: это интерфейс редактирования
+  // данных расчёта, а не одноразовый онбординг.
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <PageHeader

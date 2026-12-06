@@ -60,6 +60,14 @@ export default function LoginPage() {
             <Link className="text-teal-700 underline" href="/register">
               Создать
             </Link>
+            {' · '}
+            <Link className="text-teal-700 underline" href="/forgot-password">
+              Забыли пароль?
+            </Link>
+            {' · '}
+            <Link className="text-teal-700 underline" href="/guest">
+              Как гость
+            </Link>
           </p>
         </form>
       </Card>

@@ -33,7 +33,9 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
   });
 
   // Сервер считает шаги 1..7 (7 — подтверждение пройдено): переводим в индекс шага мастера.
+  // Завершённый пользователь приходит в мастер менять данные: начинаем с первого шага.
   const [step, setStep] = useState(() => {
+    if (initialSnapshot?.preferences?.onboardingCompletedAt) return 0;
     const saved = initialSnapshot?.preferences?.onboardingStep ?? 0;
     return Math.min(Math.max(saved - 1, 0), STEP_TITLES.length - 1);
   });

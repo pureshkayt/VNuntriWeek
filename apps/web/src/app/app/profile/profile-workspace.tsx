@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -24,6 +25,9 @@ export function ProfileWorkspace() {
   const catalogRetailers = useQuery({ queryKey: queryKeys.catalog.retailers, queryFn: () => api.catalog.retailers() });
 
   const me = meQuery.data ?? null;
+  // Гостевые аккаунты имеют служебный домен email: кнопка выхода им не показывается,
+  // потому что гость не «заходил в аккаунт».
+  const isGuest = me?.user.email.endsWith('@guest.nutriweek.local') ?? false;
   const retailerNames = new Map((catalogRetailers.data?.retailers ?? []).map((retailer) => [retailer.code, retailer.nameRu]));
 
   const logout = useMutation({
@@ -41,7 +45,7 @@ export function ProfileWorkspace() {
     <>
       <PageHeader
         title="Профиль"
-        subtitle="Данные аккаунта и настройки питания приходят из API (GET /users/me). Правки уходят PUT-запросами и сразу меняют подбор(plan generation)."
+        subtitle="Аккаунт и настройки питания. Правки сразу меняют следующий расчёт норм и подбор блюд."
       />
 
       {meQuery.isPending ? <Spinner text="Загружаем профиль (GET /users/me)…" /> : null}
@@ -49,6 +53,21 @@ export function ProfileWorkspace() {
 
       {me ? (
         <>
+          <Card
+            title="Данные для расчёта"
+            description="Рост, вес, возраст, активность, цели и ограничения — всё меняется в мастере."
+            actions={
+              <Link className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white" href="/onboarding">
+                Изменить данные
+              </Link>
+            }
+          >
+            <p className="text-sm text-slate-600">
+              Мастер откроется на первом шаге: проходите или пропускайте шаги — каждый сохранённый шаг
+              сразу меняет расчёт норм и подбор блюд. Повторный расчёт выполняется кнопкой на странице «План».
+            </p>
+          </Card>
+
           <Card title="Аккаунт">
             <div className="grid gap-3 sm:grid-cols-3">
               <Stat label="Имя" value={me.user.displayName} />
@@ -77,7 +96,7 @@ export function ProfileWorkspace() {
 
           {me.preferences ? <BudgetCard snapshot={me} preferences={me.preferences} retailerNames={retailerNames} /> : null}
 
-          <Card title="Экспорт данных" description="GET /users/me/export возвращает все персональные данные аккаунта одним JSON.">
+          <Card title="Экспорт данных" description="Скачать все данные аккаунта файлом JSON.">
             {exportData.error ? <ApiErrorNotice error={exportData.error} /> : null}
             <Button
               tone="secondary"
@@ -100,20 +119,29 @@ export function ProfileWorkspace() {
             </Button>
             {exportData.data ? (
               <Alert tone="ok">
-                <p>
-                  API вернул выгрузку: разделов {Object.keys(exportData.data).length} (
-                  {Object.keys(exportData.data).join(', ')}). Файл сохранён через браузер.
-                </p>
+                <p>Файл сохранён через браузер: разделов {Object.keys(exportData.data).length}.</p>
               </Alert>
             ) : null}
           </Card>
 
-          <Card title="Выход" description="POST /auth/logout отзывает текущую сессию на сервере и очищает cookie.">
-            {logout.error ? <ApiErrorNotice error={logout.error} /> : null}
-            <Button tone="danger" disabled={logout.isPending} onClick={() => logout.mutate()}>
-              {logout.isPending ? 'Выходим…' : 'Выйти из аккаунта'}
-            </Button>
-          </Card>
+          {isGuest ? (
+            <Card
+              title="Гостевой режим"
+              description="Вы не заходили в аккаунт: привязки к почте нет, кнопка выхода не нужна."
+            >
+              <p className="text-sm text-slate-600">
+                Гостевая сессия живёт, пока открыт браузер. Чтобы сохранить рацион и настройки навсегда,
+                зарегистрируйтесь; данные гостя в новый аккаунт не переносятся.
+              </p>
+            </Card>
+          ) : (
+            <Card title="Выход" description="Завершает сеанс на этом устройстве.">
+              {logout.error ? <ApiErrorNotice error={logout.error} /> : null}
+              <Button tone="danger" disabled={logout.isPending} onClick={() => logout.mutate()}>
+                {logout.isPending ? 'Выходим…' : 'Выйти из аккаунта'}
+              </Button>
+            </Card>
+          )}
 
         </>
       ) : null}
@@ -153,7 +181,7 @@ function OrganizationCard({ preferences }: { preferences: PreferencesDto }) {
   return (
     <Card
       title="Организация питания"
-      description="PUT /users/me/organization: кто ест, сколько приёмов пищи и готовка на несколько дней."
+      description="Кто ест, сколько приёмов пищи в день и готовка одним блоком."
       actions={
         <Button disabled={save.isPending} onClick={() => save.mutate()}>
           {save.isPending ? 'Сохраняем…' : 'Сохранить'}
@@ -161,7 +189,7 @@ function OrganizationCard({ preferences }: { preferences: PreferencesDto }) {
       }
     >
       {save.error ? <ApiErrorNotice error={save.error} /> : null}
-      {save.data ? <Alert tone="ok">API сохранил organization и вернул актуальные предпочтения.</Alert> : null}
+      {save.data ? <Alert tone="ok">Настройки сохранены.</Alert> : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Человек в домохозяйстве (1–12)">
@@ -196,8 +224,7 @@ function OrganizationCard({ preferences }: { preferences: PreferencesDto }) {
       </div>
 
       <p className="text-xs text-slate-500">
-        Оборудование ({preferences.equipmentCodes.length}): {preferences.equipmentCodes.length > 0 ? preferences.equipmentCodes.join(', ') : 'API не вернул кодов'} —
-        отправляется как есть, без изменений.
+        Оборудование на кухне: {preferences.equipmentCodes.length > 0 ? preferences.equipmentCodes.join(', ') : 'не отмечено'}
       </p>
     </Card>
   );
@@ -251,7 +278,7 @@ function BudgetCard({
   return (
     <Card
       title="Бюджет и сети"
-      description="PUT /users/me/budget-retailers: недельный бюджет (в API — копейки), город и магазины. Минимум одна сеть."
+      description="Недельный бюджет, город и магазины. Нужна хотя бы одна сеть."
       actions={
         <Button disabled={save.isPending || retailerCodes.length === 0 || city.trim().length < 2} onClick={() => save.mutate()}>
           {save.isPending ? 'Сохраняем…' : 'Сохранить'}
@@ -259,13 +286,13 @@ function BudgetCard({
       }
     >
       {save.error ? <ApiErrorNotice error={save.error} /> : null}
-      {save.data ? <Alert tone="ok">API сохранил бюджет и сети; следующий расчёт корзины пойдёт с новыми ограничениями.</Alert> : null}
+      {save.data ? <Alert tone="ok">Бюджет и сети сохранены: следующий расчёт корзины пойдёт с новыми ограничениями.</Alert> : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Недельный бюджет, ₽" hint={`Сейчас от API: ${formatRubles(preferences.weeklyBudgetKopecks)}. В запрос уходит в копейках.`}>
+        <Field label="Недельный бюджет, ₽" hint={`Текущий бюджет: ${formatRubles(preferences.weeklyBudgetKopecks)}.`}>
           <TextInput type="number" min={0} step={50} value={budgetRub} onChange={(event) => setBudgetRub(event.target.value)} />
         </Field>
-        <Field label="Город" hint="Минимум 2 символа — требование схемы API.">
+        <Field label="Город" hint="Минимум 2 символа.">
           <TextInput value={city} onChange={(event) => setCity(event.target.value)} placeholder="Например, Барнаул" />
         </Field>
       </div>
@@ -273,7 +300,7 @@ function BudgetCard({
       <div>
         <p className="mb-1 text-sm font-medium">Сети для покупок (минимум одна)</p>
         {retailerNames.size === 0 ? (
-          <p className="text-xs text-slate-500">Справочник сетей (GET /catalog/retailers) не загрузился — показываем только текущий выбор.</p>
+          <p className="text-xs text-slate-500">Справочник сетей не загрузился — показываем только текущий выбор.</p>
         ) : null}
         <div className="flex flex-wrap gap-2">
           {availableCodes.map((code) => {
