@@ -17,9 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Версию pnpm action-setup читает из packageManager в package.json;
+      # явный version здесь ломал прогон (конфликт «Multiple versions of pnpm»).
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - uses: actions/setup-node@v4
         with:
@@ -65,9 +65,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Версию pnpm action-setup читает из packageManager в package.json;
+      # явный version здесь ломал прогон (конфликт «Multiple versions of pnpm»).
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - uses: actions/setup-node@v4
         with:

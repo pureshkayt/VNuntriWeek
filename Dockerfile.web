@@ -6,6 +6,12 @@
 FROM node:22-alpine AS build
 RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
 WORKDIR /app
+# Next.js 16 ЗАПАКАЕВЫВАЕТ результат next.config.ts (включая destination rewrite'а) в сборку.
+# Без этих переменных на этапе build запакуется fallback http://127.0.0.1:3001, и внутри
+# контейнера прокси будет стучаться в сам себя (ECONNREFUSED, 500 на всех API-запросах).
+# Значения должны совпадать с сервисом api в docker-compose.yml. Проверено прогоном 06.12.2026.
+ENV API_ORIGIN=http://api:3001
+ENV API_INTERNAL_BASE_URL=http://api:3001/api/v1
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json .npmrc ./
 COPY packages ./packages
