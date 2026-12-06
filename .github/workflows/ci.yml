@@ -53,6 +53,9 @@ jobs:
     env:
       # Для prisma generate (validate-шаг конфигурации); реальные тесты ходят в TEST_DATABASE_URL.
       DATABASE_URL: postgresql://nutriweek:nutriweek@localhost:5432/nutriweek_dev
+      # Единственный внешний вход интеграционных тестов (test-env.ts):
+      # global-setup сам создаст базу nutriweek_test и применит миграции.
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nutriweek_test
     services:
       postgres:
         image: postgres:17
@@ -65,10 +68,6 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-    env:
-      # Единственный внешний вход интеграционных тестов (test-env.ts):
-      # global-setup сам создаст базу nutriweek_test и применит миграции.
-      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nutriweek_test
     steps:
       - uses: actions/checkout@v4
 
