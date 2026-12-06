@@ -113,6 +113,8 @@ export interface UserSnapshot {
   pantry: PantryView[];
   favourites: string[];
   excludedRecipes: { recipeId: string; reason: string | null }[];
+  /** Личные исключения продуктов (текст): нужны UI, чтобы не терять введённое между сессиями. */
+  personalExclusions: string[];
   /** Чего не хватает, чтобы построить план (для шагов онбординга в UI). */
   missingForPlan: string[];
 }
@@ -146,19 +148,21 @@ export class UsersService {
   async snapshot(userId: string, asOf = new Date()): Promise<UserSnapshot> {
     const user = await this.requireActiveUser(userId);
 
-    const [profile, preferences, allergens, restrictions, pantry, favourites, excluded] = await Promise.all([
-      this.db.userProfile.findUnique({ where: { userId } }),
-      this.db.userPreferences.findUnique({ where: { userId } }),
-      this.db.userAllergen.findMany({ where: { userId }, include: { allergen: true } }),
-      this.db.userDietaryRestriction.findMany({ where: { userId }, include: { restriction: true } }),
-      this.db.userPantryItem.findMany({
-        where: { userId },
-        include: { ingredient: { select: { id: true, nameRu: true } } },
-        orderBy: { addedAt: 'asc' },
-      }),
-      this.db.recipeFavourite.findMany({ where: { userId } }),
-      this.db.recipeExclusion.findMany({ where: { userId } }),
-    ]);
+    const [profile, preferences, allergens, restrictions, pantry, favourites, excluded, personalExclusions] =
+      await Promise.all([
+        this.db.userProfile.findUnique({ where: { userId } }),
+        this.db.userPreferences.findUnique({ where: { userId } }),
+        this.db.userAllergen.findMany({ where: { userId }, include: { allergen: true } }),
+        this.db.userDietaryRestriction.findMany({ where: { userId }, include: { restriction: true } }),
+        this.db.userPantryItem.findMany({
+          where: { userId },
+          include: { ingredient: { select: { id: true, nameRu: true } } },
+          orderBy: { addedAt: 'asc' },
+        }),
+        this.db.recipeFavourite.findMany({ where: { userId } }),
+        this.db.recipeExclusion.findMany({ where: { userId } }),
+        this.db.userPersonalExclusion.findMany({ where: { userId }, orderBy: { text: 'asc' } }),
+      ]);
 
     return {
       user: {
@@ -198,6 +202,7 @@ export class UsersService {
       })),
       favourites: favourites.map((row) => row.recipeId),
       excludedRecipes: excluded.map((row) => ({ recipeId: row.recipeId, reason: row.reason })),
+      personalExclusions: personalExclusions.map((row) => row.text),
       missingForPlan: this.missingForPlan(profile, preferences),
     };
   }

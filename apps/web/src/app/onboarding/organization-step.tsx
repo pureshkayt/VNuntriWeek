@@ -52,7 +52,7 @@ export function OrganizationStep({ data, saved, goBack }: StepProps) {
           onChange={setHouseholdSize}
           min={1}
           max={12}
-          hint="Контракт: 1–12 человек."
+          hint="От 1 до 12 человек."
         />
         <NumberField
           label="Сколько приёмов пищи в день"
@@ -60,7 +60,7 @@ export function OrganizationStep({ data, saved, goBack }: StepProps) {
           onChange={setMealsPerDay}
           min={2}
           max={6}
-          hint="Контракт: 2–6 приёмов."
+          hint="От 2 до 6 приёмов."
         />
       </div>
 
@@ -70,18 +70,22 @@ export function OrganizationStep({ data, saved, goBack }: StepProps) {
         <SwitchField label="Обед" checked={useLunch} onChange={setUseLunch} />
         <SwitchField label="Ужин" checked={useDinner} onChange={setUseDinner} />
         <SwitchField label="Перекусы" checked={useSnacks} onChange={setUseSnacks} />
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className="mb-1 text-sm font-medium">Формат готовки</legend>
         <SwitchField
-          label="Готовить одним блоком (одно блюдо на несколько приёмов)"
+          label="Готовить одним блоком"
           checked={batchCooking}
           onChange={setBatchCooking}
-          hint="Сервер трактует это как разрешение повторять блюдо внутри дня."
+          hint="Одно блюдо на несколько приёмов одного дня: планировщик может повторять блюдо внутри дня, чтобы вам не стоять у плиты четыре раза в день."
         />
       </fieldset>
 
       <fieldset>
         <legend className="mb-1 text-sm font-medium">Оборудование на кухне</legend>
         <p className="mb-1 text-xs text-slate-500">
-          Справочник: GET /reference/equipment. Блюдо, которое требует отсутствующую технику, планировщик отклонит.
+          Отметьте технику, которая у вас есть: блюда, требующие её, планировщик сможет предлагать; без отметки — не будет.
         </p>
         <div className="grid gap-1 sm:grid-cols-3">
           {data.equipment.map((item) => (
@@ -95,9 +99,7 @@ export function OrganizationStep({ data, saved, goBack }: StepProps) {
                   )
                 }
               />
-              <span>
-                {item.nameRu} <span className="text-xs text-slate-500">({item.code})</span>
-              </span>
+              <span>{item.nameRu}</span>
             </label>
           ))}
         </div>

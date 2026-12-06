@@ -1,6 +1,9 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+
+import { getApi } from '../../lib/client-api';
 
 /**
  * Гостевой режим: расчёт норм без регистрации и без сохранения данных.
@@ -28,6 +31,24 @@ type PreviewResult = {
 };
 
 export default function GuestPage() {
+  const router = useRouter();
+  const [entering, setEntering] = useState(false);
+  const [enterError, setEnterError] = useState<string | null>(null);
+
+  /** Гостевой вход в полный функционал: временный аккаунт на сервере, без регистрации. */
+  async function enterAsGuest() {
+    setEntering(true);
+    setEnterError(null);
+    try {
+      await getApi().auth.guest();
+      router.push('/app');
+      router.refresh();
+    } catch (err) {
+      setEnterError(err instanceof Error ? err.message : String(err));
+      setEntering(false);
+    }
+  }
+
   const [birthDate, setBirthDate] = useState('1990-05-14');
   const [sex, setSex] = useState<'MALE' | 'FEMALE'>('FEMALE');
   const [heightCm, setHeightCm] = useState('170');
@@ -113,6 +134,23 @@ export default function GuestPage() {
         Без регистрации и без сохранения данных: введите параметры — получите ориентировочные BMR/TDEE и БЖУ.
         Расчёт носит информационный характер.
       </p>
+
+      <section className="mb-6 rounded-xl border border-teal-200 bg-teal-50 p-4 print:hidden">
+        <h2 className="font-semibold text-teal-900">Полная версия без регистрации</h2>
+        <p className="mt-1 text-sm text-teal-800">
+          Меню на неделю, корзина и список покупок — весь функционал доступен и в гостевом режиме: создадим
+          временный аккаунт, ничего не привязывая к вашей почте.
+        </p>
+        <button
+          type="button"
+          onClick={enterAsGuest}
+          disabled={entering}
+          className="mt-3 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {entering ? 'Создаём гостевую сессию…' : 'Войти в полную версию как гость'}
+        </button>
+        {enterError ? <p className="mt-2 text-sm text-rose-700">{enterError}</p> : null}
+      </section>
 
       <section className="mb-6 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 print:hidden md:grid-cols-2">
         <label className="block text-sm">

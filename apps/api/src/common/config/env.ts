@@ -54,6 +54,8 @@ export const envSchema = z.object({
   YARCHE_API_KEY: optionalText,
   PYATEROCHEKKA_API_KEY: optionalText,
   SAMOKAT_API_KEY: optionalText,
+  // Ключ Яндекс.Геокодера для подсказок городов в UI (см. GET /reference/geo/suggest).
+  GEOCODER_API_KEY: optionalText,
   ALLOW_DEMO_CATALOG: booleanFlag(true),
 
   TELEGRAM_BOT_TOKEN: optionalText,

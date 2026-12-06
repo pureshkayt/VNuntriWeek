@@ -3,15 +3,15 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-
 import { type IngredientRefDto, type PlannedMealDto, type PlanViewDto } from '@nutriweek/api-client';
 
 import { DemoCatalogNotice, NutritionFidelity, OptimalityNotice, TargetHonesty, WarningsList } from '../../../components/data-honesty';
-import { Alert, ApiErrorNotice, Badge, Button, Card, EmptyState, Field, PageHeader, Select, Spinner, Stat, TextInput } from '../../../components/ui';
+import { Alert, ApiErrorNotice, Badge, Button, Card, EmptyState, Field, PageHeader, Spinner, Stat, TextInput } from '../../../components/ui';
 import { getApi } from '../../../lib/client-api';
-import { RECIPE_CATEGORIES, asRecipeCategory, recipeCategoryLabel } from '../../../lib/recipe-labels';
+import { recipeCategoryLabel } from '../../../lib/recipe-labels';
 import { BASKET_SCOPE, PLAN_SCOPE, SHOPPING_SCOPE, queryKeys } from '../../../lib/query-keys';
 import { formatDateRu, formatKcal, formatMinutes, formatPercent, formatRubles, labelOf, numberOrDash } from '../../../lib/format';
+import { DishArt } from '../../../components/dish-art';
 
 /**
  * Рабочая область плана: генерация, сводка, дни с блюдами и правки.
@@ -312,14 +312,14 @@ function MealRow({
 }) {
   const api = getApi();
   const [open, setOpen] = useState(false);
-  const [recipeQuery, setRecipeQuery] = useState('');
-  const [category, setCategory] = useState('');
   const [substituteFor, setSubstituteFor] = useState<string | null>(null);
   const [ingredientSearch, setIngredientSearch] = useState('');
 
-  const recipes = useQuery({
-    queryKey: queryKeys.recipes.search(`${meal.id}:${recipeQuery}:${category}`),
-    queryFn: () => api.recipes.search({ q: recipeQuery || undefined, category: category ? asRecipeCategory(category) : undefined }),
+  // Замена блюда: сервер отдаёт только рецепты, проходящие фильтры пользователя
+  // (ограничения, нелюбимые продукты, сложность) того же приёма пищи.
+  const alternatives = useQuery({
+    queryKey: ['plan-meal-alternatives', meal.id],
+    queryFn: () => api.plans.mealAlternatives(meal.id),
     enabled: open,
   });
 
@@ -399,66 +399,41 @@ function MealRow({
       {meal.excludeReason ? <Alert tone="warn">Приём исключён: {meal.excludeReason}</Alert> : null}
       {servings.error ? <ApiErrorNotice error={servings.error} /> : null}
       {exclude.error ? <ApiErrorNotice error={exclude.error} /> : null}
-      {exclude.data ? <Alert tone="ok">Приём убран ({`recipeId: ${exclude.data.recipeId}`}). Пересчитайте корзину.</Alert> : null}
+      {exclude.data ? <Alert tone="ok">Приём убран. Пересчитайте корзину.</Alert> : null}
 
       {open ? (
         <div className="mt-3 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
-          <Alert tone="info">
-            <p>
-              Сервер не подбирает замену сам: <span className="font-mono text-xs">POST /plans/meals/replace</span> без recipeId отвечает
-              404 «Нужен recipeId: автоматический подбор замены выполняется при генерации рациона». Выберите блюдо из списка.
-            </p>
-          </Alert>
-
-          <div className="flex flex-wrap gap-2">
-            <TextInput
-              placeholder="Поиск блюда (q)"
-              value={recipeQuery}
-              onChange={(event) => setRecipeQuery(event.target.value)}
-              className="max-w-60"
-            />
-            <Select value={category} onChange={(event) => setCategory(event.target.value)} className="max-w-48">
-              <option value="">Любая категория</option>
-              {RECIPE_CATEGORIES.map((value) => (
-                <option key={value} value={value}>
-                  {recipeCategoryLabel(value)}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          {recipes.error ? <ApiErrorNotice error={recipes.error} /> : null}
-          {recipes.isPending ? <Spinner text="Ищем блюда (GET /recipes)…" /> : null}
-          {recipes.data && recipes.data.items.length === 0 ? <Alert tone="warn">API не нашёл блюд по этому запросу.</Alert> : null}
-          {recipes.data ? (
+          <p className="text-sm font-medium">Доступные замены: только подходящие вам блюда этого приёма пищи</p>
+          {alternatives.isPending ? <Spinner text="Подбираем замены…" /> : null}
+          {alternatives.error ? <ApiErrorNotice error={alternatives.error} /> : null}
+          {alternatives.data && alternatives.data.length === 0 ? (
+            <Alert tone="warn">
+              Под ваши ограничения нет блюд для замены этого приёма пищи: ослабьте ограничения или обновите профиль.
+            </Alert>
+          ) : null}
+          {alternatives.data && alternatives.data.length > 0 ? (
             <ul className="space-y-2">
-              {recipes.data.items.map((item) => (
+              {alternatives.data.map((item) => (
                 <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2 text-sm">
-                  <div>
-                    <p className="font-medium">{item.titleRu}</p>
-                    <p className="text-xs text-slate-600">
-                      {recipeCategoryLabel(item.category)} · {item.servingsDefault} порц. · {formatMinutes(item.cookMinutes)} · КБЖУ{' '}
-                      {item.nutritionExact ? 'точные' : 'приблизительные'}
-                    </p>
-                    {!item.safeForUser && item.unsafeReasons.length > 0 ? (
-                      <p className="text-xs text-rose-700">Не подходит вам: {item.unsafeReasons.join('; ')}</p>
-                    ) : null}
+                  <div className="flex items-center gap-2">
+                    <DishArt category={item.category} size="sm" />
+                    <div>
+                      <p className="font-medium">{item.titleRu}</p>
+                      <p className="text-xs text-slate-600">
+                        {recipeCategoryLabel(item.category)} · {labelOf('difficulty', item.difficulty)} · готовка {formatMinutes(item.cookMinutes)}
+                      </p>
+                    </div>
                   </div>
                   <Button disabled={replace.isPending} onClick={() => replace.mutate(item.id)}>
-                    Поставить вместо этого приёма
+                    Заменить
                   </Button>
                 </li>
               ))}
             </ul>
           ) : null}
-          {recipes.data ? (
-            <p className="text-xs text-slate-500">
-              API вернул {recipes.data.items.length} блюд из {recipes.data.total}: пагинацию в запросе он не поддерживает.
-            </p>
-          ) : null}
           {replace.data ? (
             <Alert tone="ok">
-              Приём заменён на «{replace.data.titleRu}» (isManual: {String(replace.data.isManual)}). Обновите корзину.
+              Приём заменён на «{replace.data.titleRu}». Пересчитайте корзину.
             </Alert>
           ) : null}
           {replace.error ? <ApiErrorNotice error={replace.error} /> : null}

@@ -38,6 +38,9 @@ export interface RecipesDbPort {
   recipe: {
     findFirst(args: { where: { slug: string; isPublished: boolean }; select: { id: true } }): Promise<{ id: string } | null>;
   };
+  userProfile: {
+    findUnique(args: { where: { userId: string }; select: { id: true } }): Promise<{ id: string } | null>;
+  };
   recipeFavourite: {
     findMany(args: { where: { userId: string }; select: { recipeId: true } }): Promise<{ recipeId: string }[]>;
     findUnique(args: { where: { userId_recipeId: { userId: string; recipeId: string } } }): Promise<{ userId: string; recipeId: string } | null>;
@@ -127,7 +130,7 @@ export class RecipesService {
     });
 
     let safety: RecipeSafetyDto;
-    if (!userId) {
+    if (!userId || !(await this.hasProfile(userId))) {
       safety = { safeForUser: null, unsafeReasons: [], requiresAuth: true };
     } else {
       const user = await this.userContext.build(userId);
@@ -180,6 +183,14 @@ export class RecipesService {
     const ingredientsById = await this.loadIngredientsFor(recipes);
     const unitsById = await this.catalog.loadUnits();
     const lookups: Lookups = { unitsById, ingredientsById };
+    // Без профиля персональная оценка невозможна: отдаём избранное без статусов.
+    if (!(await this.hasProfile(userId))) {
+      return recipes.map((recipe) => ({
+        ...this.toListItem({ view: recipe, safeForUser: null, unsafeReasons: [], lookups }),
+        isFavourite: true as const,
+        isExcluded: excludedIds.has(recipe.id),
+      }));
+    }
     const user = await this.userContext.build(userId);
     const filterResult = filterRecipes(recipes, ingredientsById, user);
     const rejectedByRecipe = new Map(filterResult.rejected.map((row) => [row.recipe.id, row]));
@@ -305,8 +316,9 @@ export class RecipesService {
     const unitsById = await this.catalog.loadUnits();
     const lookups: Lookups = { unitsById, ingredientsById };
 
-    if (!userId) {
-      // Анониму персональные причины отказа не вычисляем: safeForUser = null.
+    // Каталог открыт и без заполненного профиля: персональные фильтры не применяются,
+    // блюда выдаются со статусом «оценка недоступна» (safeForUser = null).
+    if (!userId || !(await this.hasProfile(userId))) {
       return recipes.map((view) => ({ view, safeForUser: null, unsafeReasons: [], lookups }));
     }
 
@@ -395,6 +407,12 @@ export class RecipesService {
   private async loadIngredientsFor(recipes: RecipeView[]): Promise<Map<string, IngredientView>> {
     const ids = [...new Set(recipes.flatMap((recipe) => recipe.ingredients.map((row) => row.ingredientId)))];
     return this.catalog.loadIngredients(ids);
+  }
+
+  /** Профиль заполнен? Для просмотра каталога не обязателен, для персональной оценки — да. */
+  private async hasProfile(userId: string): Promise<boolean> {
+    const profile = await this.db.userProfile.findUnique({ where: { userId }, select: { id: true } });
+    return profile !== null;
   }
 
   private dbFavourites(userId: string): Promise<{ recipeId: string }[]> {

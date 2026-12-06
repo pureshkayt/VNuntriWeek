@@ -41,7 +41,7 @@ export default async function AppOverviewPage() {
     <>
       <PageHeader
         title={`Обзор: ${me?.user.displayName ?? user.displayName}`}
-        subtitle="Все цифры на этой странице пришли из API. Если данных нет — так и написано, вместо них нет приблизительных оценок."
+        subtitle="Данные подтягиваются из вашего профиля: нормы, план, корзина и списки покупок."
       />
 
       {snapshot.error ? <ApiErrorNotice error={snapshot.error} /> : null}
@@ -54,8 +54,8 @@ export default async function AppOverviewPage() {
             ))}
           </ul>
           <p>
-            <Link className="font-medium text-teal-800 underline" href="/app/profile">
-              Дополнить профиль и настройки
+            <Link className="font-medium text-teal-800 underline" href="/onboarding">
+              Заполнить профиль и настройки
             </Link>
           </p>
         </Alert>
@@ -111,18 +111,31 @@ export default async function AppOverviewPage() {
       <Card
         title="Текущий рацион"
         actions={
-          <Link className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white" href="/app/plan">
-            Открыть план
+          <Link
+            className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white"
+            href={missing.length > 0 ? '/onboarding' : '/app/plan'}
+          >
+            {missing.length > 0 ? 'Заполнить профиль и открыть план' : 'Открыть план'}
           </Link>
         }
       >
         {plan.error ? <ApiErrorNotice error={plan.error} /> : null}
         {!plan.value && !plan.error ? (
           <EmptyState title="Активного плана нет">
-            <p>
-              Перейдите на страницу <Link className="font-medium text-teal-800 underline" href="/app/plan">«План»</Link> и нажмите
-              «Собрать план»: сервер подберёт блюда под профиль, бюджет и сети.
-            </p>
+            {missing.length > 0 ? (
+              <p>
+                Сначала заполните профиль: мастер задаст несколько вопросов о питании и ограничениях, и план соберётся
+                под вас за один шаг.{' '}
+                <Link className="font-medium text-teal-800 underline" href="/onboarding">
+                  Заполнить профиль
+                </Link>
+              </p>
+            ) : (
+              <p>
+                Перейдите на страницу <Link className="font-medium text-teal-800 underline" href="/app/plan">«План»</Link> и нажмите
+                «Собрать план»: сервер подберёт блюда под профиль, бюджет и сети.
+              </p>
+            )}
           </EmptyState>
         ) : null}
         {plan.value ? (

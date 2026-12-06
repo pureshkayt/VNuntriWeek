@@ -4,11 +4,13 @@ import { Prisma } from '../../generated/prisma/client.js';
 import {
   buildPlan,
   filterRecipes,
+  MEAL_SLOTS_BY_CATEGORY,
   type Lookups,
   type NutritionTarget,
   type PlanBuildResult,
   type UserContext,
 } from '@nutriweek/domain';
+import type { MealType } from '@nutriweek/shared';
 
 import { PRISMA_TOKEN } from '../../common/db/prisma.service.js';
 import type { PrismaService } from '../../common/db/prisma.service.js';
@@ -312,6 +314,37 @@ export class PlanningService {
     });
 
     return { id: updated.id, recipeId, titleRu: recipe.titleRu, isManual: true };
+  }
+
+  /**
+   * Рецепты, доступные как замена блюда: только те, что проходят фильтры пользователя
+   * (ограничения, нелюбимые ингредиенты, допустимая сложность), относятся к тому же
+   * приёму пищи и не являются текущим блюдом. Неудобные рецепты со списком причин
+   * в выдачу не попадают намеренно: пользователь выбирает из реально доступного.
+   */
+  async mealAlternatives(userId: string, mealId: string, limit = 12) {
+    const meal = await this.db.plannedMeal.findUnique({ where: { id: mealId }, include: { mealPlan: true } });
+    if (!meal || meal.mealPlan.userId !== userId) throw notFound('Приём пищи не найден');
+    await this.assertOwned(userId, meal.mealPlanId);
+
+    const base = await this.userContext.build(userId);
+    const recipes = await this.catalog.loadRecipes({ publishedOnly: true });
+    const ingredientIds = [...new Set(recipes.flatMap((recipe) => recipe.ingredients.map((ri) => ri.ingredientId)))];
+    const ingredientsById = await this.catalog.loadIngredients(ingredientIds);
+    const filtered = filterRecipes(recipes, ingredientsById, base);
+
+    const candidates = filtered.accepted.filter(
+      (recipe) => recipe.id !== meal.recipeId && MEAL_SLOTS_BY_CATEGORY[recipe.category].includes(meal.mealType as MealType),
+    );
+
+    return candidates.slice(0, limit).map((recipe) => ({
+      id: recipe.id,
+      titleRu: recipe.titleRu,
+      category: recipe.category,
+      difficulty: recipe.difficulty,
+      cookMinutes: recipe.cookMinutes,
+      imageKey: recipe.imageKey,
+    }));
   }
 
   async setServings(userId: string, mealId: string, servings: number) {

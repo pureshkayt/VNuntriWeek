@@ -62,6 +62,18 @@ export class PlanningController {
     return this.planning.replaceMeal(user.id, input.mealId, input.recipeId);
   }
 
+  @Get('meals/:mealId/alternatives')
+  @ApiOperation({
+    summary: 'Доступные замены блюда: только рецепты, подходящие пользователю',
+    description:
+      'Возвращает опубликованные рецепты того же приёма пищи, которые проходят фильтры пользователя ' +
+      '(ограничения, нелюбимые ингредиенты, сложность), кроме текущего блюда. Неудобные варианты не выдаются.',
+  })
+  async mealAlternatives(@CurrentUser() user: AuthUser, @Param('mealId') mealId: string) {
+    idSchema.parse(mealId);
+    return this.planning.mealAlternatives(user.id, mealId);
+  }
+
   @Post('meals/servings')
   @ApiOperation({ summary: 'Изменить число порций блюда' })
   servings(

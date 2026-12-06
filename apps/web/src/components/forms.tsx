@@ -95,7 +95,9 @@ export function TextListField({
     <Field label={label} hint={hint}>
       <div className="space-y-2">
         {values.map((value, index) => (
-          <div key={`${value}-${index}`} className="flex gap-2">
+          // Ключ по позиции: по значению React перемонтировал бы поле на каждом
+          // вводе символа и терял фокус.
+          <div key={`row-${index}`} className="flex gap-2">
             <TextInput
               value={value}
               placeholder={placeholder}

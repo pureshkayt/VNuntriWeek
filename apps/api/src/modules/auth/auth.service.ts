@@ -7,7 +7,7 @@ import { CONFIG_TOKEN, type ConfigService } from '../../common/config/config.ser
 import { AUDIT_SERVICE_TOKEN, AuditService } from '../../common/audit/audit.service.js';
 import { PASSWORD_SERVICE_TOKEN, PasswordService } from '../../common/security/password.service.js';
 import { SESSION_SERVICE_TOKEN, SessionService, type RequestMeta } from '../../common/auth/session.service.js';
-import { hashIp, hashUserAgent } from '../../common/security/crypto.js';
+import { hashIp, hashUserAgent, randomToken } from '../../common/security/crypto.js';
 import { conflict, notFound, unauthorized, unprocessable } from '../../common/errors/app-error.js';
 import type { IssuedSession } from '../../common/auth/session-cookies.js';
 import type { AuthUser } from '../../common/auth/types.js';
@@ -79,6 +79,41 @@ export class AuthService {
       entityId: user.id,
       meta: { consentVersion: input.consentVersion, purposes: PRIVACY.purposes.length },
       ipHash,
+    });
+
+    const session = await this.sessions.issue(user.id, meta);
+    return { user: toView(user), session };
+  }
+
+  /**
+   * Гостевой вход: создаёт временный аккаунт без email-подтверждения и пароля,
+   * который пользователь знает или может ввести. Данные гостя живут в рамках
+   * сессии; явного согласия на обработку ПДн у гостя нет (consent-поля пусты).
+   * Регистрация с настоящим email остаётся отдельным сознательным шагом.
+   */
+  async createGuest(meta: RequestMeta): Promise<AuthResult> {
+    const suffix = randomToken(12);
+    const emailNormalized = `guest-${suffix}@guest.nutriweek.local`;
+    // Пароль генерируется случайным и никому не сообщается: вход гостя — по cookie-сессии.
+    const passwordHash = await this.passwords.hash(randomToken(24));
+
+    const user = await this.db.user.create({
+      data: {
+        email: emailNormalized,
+        emailNormalized,
+        passwordHash,
+        displayName: 'Гость',
+        timezone: 'Europe/Moscow',
+        // consentVersion/consentAt остаются пустыми: согласия гость не давал.
+      },
+    });
+
+    await this.audit.record({
+      actorUserId: user.id,
+      action: 'auth.guest_session',
+      entity: 'user',
+      entityId: user.id,
+      meta: { ephemeral: true },
     });
 
     const session = await this.sessions.issue(user.id, meta);

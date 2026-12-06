@@ -205,7 +205,7 @@ export class CatalogRepository {
   }
 
   async listStores(city?: string): Promise<
-    { id: string; retailerCode: string; retailerNameRu: string; externalStoreId: string; nameRu: string; city: string; region: string | null }[]
+    { id: string; retailerCode: string; retailerNameRu: string; externalStoreId: string; nameRu: string; city: string; region: string | null; address: string | null }[]
   > {    const rows = await this.db.retailerStore.findMany({
       where: {
         isActive: true,
@@ -223,6 +223,7 @@ export class CatalogRepository {
       nameRu: row.nameRu,
       city: row.city,
       region: row.region,
+      address: row.address,
     }));
   }
 

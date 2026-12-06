@@ -71,6 +71,17 @@ export class AuthController {
 
   @Public()
   @RateLimit({ windowMs: RATE_LIMIT.authWindowMs, max: RATE_LIMIT.authMax })
+  @Post('guest')
+  @ApiOperation({ summary: 'Гостевой вход: временный аккаунт без регистрации (сессия cookie)' })
+  @ApiCreatedResponse({ description: 'Гостевой аккаунт создан, сессия установлена cookie' })
+  async guest(@Req() request: AuthenticatedRequest, @Res() response: Response): Promise<void> {
+    const result = await this.auth.createGuest(metaOf(request));
+    setSessionCookies(response, result.session, this.config);
+    response.status(201).json({ user: result.user });
+  }
+
+  @Public()
+  @RateLimit({ windowMs: RATE_LIMIT.authWindowMs, max: RATE_LIMIT.authMax })
   @Post('login')
   @ApiOperation({ summary: 'Вход: устанавливает HttpOnly сессионную cookie и CSRF-cookie' })
   @ApiUnauthorizedResponse({ description: 'Неверные данные или неактивный аккаунт' })

@@ -248,6 +248,11 @@ class FakeDb implements RecipesDbPort {
     },
   };
 
+  /** Профиль в этих тестах заполнен: персональная оценка блюд включена. */
+  userProfile = {
+    findUnique: async (_args: { where: { userId: string }; select: { id: true } }) => ({ id: 'profile-1' }),
+  };
+
   recipeFavourite = {
     findMany: async (args: { where: { userId: string }; select: { recipeId: true } }) =>
       this.favourites.filter((f) => f.userId === args.where.userId).map((f) => ({ recipeId: f.recipeId })),

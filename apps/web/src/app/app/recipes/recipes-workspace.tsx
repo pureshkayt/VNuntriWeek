@@ -10,6 +10,7 @@ import { getApi } from '../../../lib/client-api';
 import { RECIPE_CATEGORIES, asRecipeCategory, recipeCategoryLabel } from '../../../lib/recipe-labels';
 import { RECIPE_SCOPE, queryKeys } from '../../../lib/query-keys';
 import { formatMinutes, formatPercent, labelOf, numberOrDash } from '../../../lib/format';
+import { DishArt } from '../../../components/dish-art';
 
 /**
  * Библиотека блюд: поиск GET /recipes (параметр `q`; параметра `query` у API нет —
@@ -44,7 +45,7 @@ export function RecipesWorkspace() {
         subtitle="Поиск по библиотеке рецептов. Избранное и исключения — персональные: они влияют на подбор блюд при генерации плана."
       />
 
-      <Card title="Поиск" description="GET /recipes?q=&category=. Избранное и исключения меняют будущие подборки рациона.">
+      <Card title="Поиск" description="Избранное и исключения меняют будущие подборки при генерации плана.">
         <form
           className="flex flex-wrap items-end gap-2"
           onSubmit={(event) => {
@@ -53,7 +54,7 @@ export function RecipesWorkspace() {
           }}
         >
           <div className="min-w-56 flex-1">
-            <Field label="Поисковый запрос (q)">
+            <Field label="Что ищем">
               <TextInput placeholder="Например: каша" value={q} onChange={(event) => setQ(event.target.value)} />
             </Field>
           </div>
@@ -67,7 +68,7 @@ export function RecipesWorkspace() {
               ))}
             </Select>
           </Field>
-          <Field label="Макс. время готовки" hint="Применяется на странице: сервер отклоняет это число в query (422).">
+          <Field label="Макс. время готовки" hint="Фильтр применяется к выдаче на странице.">
             <Select value={maxCookMinutes} onChange={(event) => setMaxCookMinutes(event.target.value)}>
               <option value="">Любое</option>
               <option value="15">до 15 мин</option>
@@ -80,15 +81,12 @@ export function RecipesWorkspace() {
         </form>
       </Card>
 
-      {search.isPending ? <Spinner text="Ищем блюда (GET /recipes)…" /> : null}
+      {search.isPending ? <Spinner text="Ищем блюда…" /> : null}
       {search.error ? <ApiErrorNotice error={search.error} /> : null}
 
       {search.data ? (
         <>
-          <p className="text-sm text-slate-600">
-            API вернул {search.data.items.length} блюд из {search.data.total} (limit {search.data.limit}, offset {search.data.offset}).
-            {limit !== null ? ` После фильтра по времени готовки показано ${items.length}.` : ''}
-          </p>
+          <p className="text-sm text-slate-600">Показано {items.length} из {search.data.total} блюд библиотеки.</p>
           {items.length === 0 ? (
             <EmptyState title="Блюд не нашлось">
               <p>API не вернул блюд по этим условиям: измените запрос или снимите фильтры.</p>
@@ -128,7 +126,11 @@ function RecipeCard({ item }: { item: RecipeListItemDto }) {
   });
 
   return (
-    <Card title={item.titleRu} description={`${recipeCategoryLabel(item.category)} · ${labelOf('cuisine', item.cuisine)} · ${item.servingsDefault} порц.`}>
+    <Card description={`${recipeCategoryLabel(item.category)} · ${labelOf('cuisine', item.cuisine)} · ${item.servingsDefault} порц.`}>
+      <div className="flex items-center gap-3">
+        <DishArt category={item.category} size="sm" />
+        <p className="text-base font-semibold">{item.titleRu}</p>
+      </div>
       <p className="text-xs text-slate-600">
         Готовка {formatMinutes(item.cookMinutes)}, подготовка {formatMinutes(item.prepMinutes)} · сложность{' '}
         {labelOf('difficulty', item.difficulty)}
@@ -147,12 +149,12 @@ function RecipeCard({ item }: { item: RecipeListItemDto }) {
       )}
 
       {item.safeForUser === false ? <Alert tone="danger">Не подходит вам: {item.unsafeReasons.join('; ')}</Alert> : null}
-      {item.safeForUser === null ? <p className="text-xs text-slate-500">Персональная проверка безопасности для этого ответа не выполнялась.</p> : null}
+      {item.safeForUser === null ? <p className="text-xs text-slate-500">Отметка «подходит вам» появится после заполнения профиля.</p> : null}
 
       {favourite.error ? <ApiErrorNotice error={favourite.error} /> : null}
-      {favourite.data ? <Alert tone="ok">API добавил блюдо в избранное (идемпотентно).</Alert> : null}
+      {favourite.data ? <Alert tone="ok">Добавлено в избранное.</Alert> : null}
       {exclude.error ? <ApiErrorNotice error={exclude.error} /> : null}
-      {exclude.data ? <Alert tone="ok">Блюдо исключено из личного планирования: генератор его больше не предложит.</Alert> : null}
+      {exclude.data ? <Alert tone="ok">Блюдо исключено: генератор больше не предложит его в рационе.</Alert> : null}
 
       <div className="flex flex-wrap items-center gap-2">
         <Button disabled={favourite.isPending} onClick={() => favourite.mutate()}>
@@ -165,7 +167,7 @@ function RecipeCard({ item }: { item: RecipeListItemDto }) {
 
       {excludeOpen ? (
         <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
-          <Field label="Причина (необязательно, 2–200 символов)" hint="POST /recipes/:slug/exclude с телом { reason }.">
+          <Field label="Причина (необязательно)" hint="2–200 символов: почему вы исключаете блюдо.">
             <TextInput value={reason} maxLength={200} onChange={(event) => setReason(event.target.value)} placeholder="Например: не люблю грибы" />
           </Field>
           <Button

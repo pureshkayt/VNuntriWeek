@@ -12,6 +12,9 @@ WORKDIR /app
 # Значения должны совпадать с сервисом api в docker-compose.yml. Проверено прогоном 06.12.2026.
 ENV API_ORIGIN=http://api:3001
 ENV API_INTERNAL_BASE_URL=http://api:3001/api/v1
+# Публичный ключ JS API Яндекс.Карт: Next.js запаковывает NEXT_PUBLIC_* в бандл на этапе build.
+ARG NEXT_PUBLIC_YANDEX_JS_API_KEY=
+ENV NEXT_PUBLIC_YANDEX_JS_API_KEY=${NEXT_PUBLIC_YANDEX_JS_API_KEY}
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json .npmrc ./
 COPY packages ./packages

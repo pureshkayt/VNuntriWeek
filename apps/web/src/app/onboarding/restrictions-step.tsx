@@ -1,10 +1,9 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { CheckboxGroup, TextListField } from '../../components/forms';
-import { Alert, ApiErrorNotice, Button, Card, Select } from '../../components/ui';
+import { Alert, ApiErrorNotice, Button, Card, Field, Select, TextInput } from '../../components/ui';
 import { getApi } from '../../lib/client-api';
 import { ENUM_OPTIONS, knownOnly } from '../../lib/enums';
 import { queryKeys } from '../../lib/query-keys';
@@ -17,7 +16,7 @@ const SEVERITY_LABELS: Record<(typeof SEVERITIES)[number], string> = {
   SEVERE: 'Тяжёлая реакция',
 };
 
-/** Шаг 3 мастера: аллергии и ограничения — PUT /users/me/restrictions. */
+/** Шаг 3 мастера: аллергии и ограничения питания. */
 export function RestrictionsStep({ data, saved, goBack, goNext }: StepProps) {
   const queryClient = useQueryClient();
   const knownAllergens = data.allergens;
@@ -27,7 +26,7 @@ export function RestrictionsStep({ data, saved, goBack, goNext }: StepProps) {
     Object.fromEntries(data.snapshot.allergens.map((item) => [item.allergenId, item.severity])),
   );
   const [restrictionCodes, setRestrictionCodes] = useState<string[]>(data.snapshot.restrictions.map((item) => item.code));
-  const [personalExclusions, setPersonalExclusions] = useState<string[]>([]);
+  const [personalExclusions, setPersonalExclusions] = useState<string[]>(data.snapshot.personalExclusions ?? []);
 
   const selectedAllergens = knownAllergens.filter((item) => allergenIds.includes(item.id));
 
@@ -51,11 +50,14 @@ export function RestrictionsStep({ data, saved, goBack, goNext }: StepProps) {
   if (mutation.error) return <ApiErrorNotice error={mutation.error} />;
 
   return (
-    <Card title="Аллергии и ограничения" description="Справочник аллергенов и ограничений загружен из GET /reference.">
+    <Card
+      title="Аллергии и ограничения"
+      description="Планировщик жёстко исключает блюда с выбранными аллергенами; ограничения питания сужают подбор."
+    >
       <Alert tone="info">
         <p>
-          Планировщик не подберёт блюдо, в составе которого есть выбранный аллерген. Если ограничений нет — ничего не
-          отмечайте: сервер сохранит пустой список.
+          Если аллергий и ограничений нет — ничего не отмечайте и просто продолжайте: пустой список это нормальный
+          ответ.
         </p>
       </Alert>
 
@@ -75,10 +77,7 @@ export function RestrictionsStep({ data, saved, goBack, goNext }: StepProps) {
               />
               <span>
                 {allergen.nameRu}
-                <span className="block text-xs text-slate-500">
-                  код {allergen.code} · реакция по умолчанию {allergen.severity}
-                  {allergen.descriptionRu ? ` · ${allergen.descriptionRu}` : ''}
-                </span>
+                {allergen.descriptionRu ? <span className="block text-xs text-slate-500">{allergen.descriptionRu}</span> : null}
               </span>
             </label>
           ))}
@@ -110,34 +109,30 @@ export function RestrictionsStep({ data, saved, goBack, goNext }: StepProps) {
 
       <fieldset>
         <legend className="mb-1 text-sm font-medium">Ограничения питания</legend>
-        <CheckboxGroup
-          options={data.restrictionRefs.map((item) => item.code)}
-          values={restrictionCodes}
-          onChange={setRestrictionCodes}
-        />
-        <div className="mt-1 space-y-1 text-xs text-slate-600">
+        <div className="grid gap-1 sm:grid-cols-2">
           {data.restrictionRefs.map((item) => (
-            <p key={item.code}>
-              {item.nameRu} ({item.code}) {item.isHard ? '— жёсткое ограничение' : '— мягкое ограничение'}
-            </p>
+            <label key={item.code} className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={restrictionCodes.includes(item.code)}
+                onChange={() =>
+                  setRestrictionCodes((current) =>
+                    current.includes(item.code) ? current.filter((code) => code !== item.code) : [...current, item.code],
+                  )
+                }
+              />
+              <span>
+                {item.nameRu}
+                <span className="block text-xs text-slate-500">
+                  {item.isHard ? 'жёсткое ограничение: блюдо исключается полностью' : 'мягкое: планировщик старается избегать'}
+                </span>
+              </span>
+            </label>
           ))}
         </div>
       </fieldset>
 
-      <TextListField
-        label="Личные исключения (название продукта)"
-        hint="Например: «печень», «молочный шоколад». Контракт принимает от 2 до 120 символов."
-        values={personalExclusions}
-        onChange={setPersonalExclusions}
-        placeholder="что не есть"
-      />
-
-      <Alert tone="warn" title="Сохранённые личные исключения API обратно не возвращает">
-        <p>
-          В GET /users/me нет поля personalExclusions, поэтому после сохранения списка он не показывается: при следующем
-          открытии шага поле пустое. Отмечено в списке претензий к контракту.
-        </p>
-      </Alert>
+      <ExclusionsCombobox values={personalExclusions} onChange={setPersonalExclusions} />
 
       <div className="flex gap-2">
         <Button type="button" tone="secondary" onClick={goBack}>
@@ -151,6 +146,84 @@ export function RestrictionsStep({ data, saved, goBack, goNext }: StepProps) {
         </Button>
       </div>
     </Card>
+  );
+}
+
+/**
+ * Личные исключения: комбобокс с подсказками из справочника продуктов.
+ * Начните печатать — список отфильтруется; можно добавить и своё название.
+ */
+function ExclusionsCombobox({ values, onChange }: { values: string[]; onChange: (next: string[]) => void }) {
+  const [query, setQuery] = useState('');
+  const suggestions = useQuery({
+    queryKey: ['ingredient-suggestions', query],
+    queryFn: () => getApi().reference.ingredients({ q: query.trim(), limit: 8 }),
+    enabled: query.trim().length >= 2,
+  });
+  const items = suggestions.data ?? [];
+
+  function add(text: string) {
+    const trimmed = text.trim();
+    if (trimmed.length < 2 || values.includes(trimmed)) {
+      setQuery('');
+      return;
+    }
+    onChange([...values, trimmed]);
+    setQuery('');
+  }
+
+  return (
+    <Field
+      label="Личные исключения"
+      hint="Продукты, которые вы не едите вне общих ограничений: начните печатать — появятся подсказки из справочника."
+    >
+      <div className="space-y-2">
+        {values.length > 0 ? (
+          <ul className="flex flex-wrap gap-2">
+            {values.map((value) => (
+              <li key={value} className="flex items-center gap-2 rounded-full border border-slate-300 bg-slate-50 px-3 py-1 text-sm">
+                {value}
+                <button
+                  type="button"
+                  aria-label={`Убрать ${value}`}
+                  className="text-slate-500 hover:text-rose-700"
+                  onClick={() => onChange(values.filter((item) => item !== value))}
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className="relative max-w-md">
+          <TextInput value={query} placeholder="Например: печень, перец…" onChange={(event) => setQuery(event.target.value)} />
+          {query.trim().length >= 2 ? (
+            <ul className="absolute z-10 mt-1 w-full rounded-lg border border-slate-200 bg-white shadow-lg">
+              {items.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className="block w-full px-3 py-2 text-left text-sm hover:bg-teal-50"
+                    onClick={() => add(item.nameRu)}
+                  >
+                    {item.nameRu}
+                  </button>
+                </li>
+              ))}
+              <li>
+                <button
+                  type="button"
+                  className="block w-full px-3 py-2 text-left text-sm text-teal-700 hover:bg-teal-50"
+                  onClick={() => add(query)}
+                >
+                  Добавить «{query.trim()}» своим названием
+                </button>
+              </li>
+            </ul>
+          ) : null}
+        </div>
+      </div>
+    </Field>
   );
 }
 

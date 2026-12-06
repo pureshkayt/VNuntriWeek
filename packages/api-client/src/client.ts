@@ -112,6 +112,16 @@ export interface RecipeSearchQuery {
   category?: RecipeCategory;
 }
 
+/** Рецепт, доступный как замена блюда (GET /plans/meals/:mealId/alternatives). */
+export interface MealAlternativeDto {
+  id: string;
+  titleRu: string;
+  category: string;
+  difficulty: string;
+  cookMinutes: number;
+  imageKey: string | null;
+}
+
 export interface ApiClientOptions {
   /** По умолчанию `/api/v1` — запросы идут на тот же origin (Next.js rewrite). */
   baseUrl?: string;
@@ -137,6 +147,7 @@ export interface ApiClient {
     csrf(): Promise<CsrfDto>;
     register(input: RegisterInput): Promise<{ user: AuthUserDto }>;
     login(input: LoginInput): Promise<{ user: AuthUserDto }>;
+    guest(): Promise<{ user: AuthUserDto }>;
     logout(): Promise<null>;
     session(): Promise<{ user: SessionUserDto }>;
     sessions(): Promise<SessionDto[]>;
@@ -177,6 +188,8 @@ export interface ApiClient {
     equipment(): Promise<EquipmentRefDto[]>;
     tags(): Promise<{ id: string; code: string; nameRu: string }[]>;
     ingredients(query?: IngredientQueryInput): Promise<IngredientRefDto[]>;
+    /** Подсказки городов (Яндекс.Геокодер через серверное прокси); 503 без ключа. */
+    geoSuggest(q: string): Promise<{ suggestions: string[] }>;
   };
 
   retailers: {
@@ -191,6 +204,7 @@ export interface ApiClient {
     byId(planId: string): Promise<PlanViewDto>;
     archive(planId: string): Promise<ArchiveResultDto>;
     replaceMeal(input: ReplaceMealInput): Promise<ReplaceMealResultDto>;
+    mealAlternatives(mealId: string): Promise<MealAlternativeDto[]>;
     setServings(input: SetServingsInput): Promise<SetServingsResultDto>;
     excludeMeal(input: ExcludeMealInput): Promise<ExcludeMealResultDto>;
     substituteIngredient(input: SubstituteIngredientInput): Promise<SubstituteResultDto>;
@@ -290,6 +304,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       changePassword: (input) =>
         withSessionRefresh(() => post<{ revokedSessions: number }>('/auth/password/change', input)),
       requestPasswordReset: (input) => post<{ accepted: boolean }>('/auth/password/reset', input),
+      guest: () => post<{ user: AuthUserDto }>('/auth/guest', {}),
     },
 
     users: {
@@ -325,6 +340,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       equipment: () => get<EquipmentRefDto[]>('/reference/equipment'),
       tags: () => get<{ id: string; code: string; nameRu: string }[]>('/reference/tags'),
       ingredients: (query) => get<IngredientRefDto[]>('/reference/ingredients', query as Record<string, unknown>),
+      geoSuggest: (q) => get<{ suggestions: string[] }>('/reference/geo/suggest', { q }),
     },
 
     retailers: {
@@ -339,6 +355,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       byId: (planId) => get<PlanViewDto>(`/plans/${encodeURIComponent(planId)}`),
       archive: (planId) => post<ArchiveResultDto>(`/plans/${encodeURIComponent(planId)}/archive`, {}),
       replaceMeal: (input) => post<ReplaceMealResultDto>('/plans/meals/replace', input),
+      mealAlternatives: (mealId) => get<MealAlternativeDto[]>(`/plans/meals/${encodeURIComponent(mealId)}/alternatives`),
       setServings: (input) => post<SetServingsResultDto>('/plans/meals/servings', input),
       excludeMeal: (input) => post<ExcludeMealResultDto>('/plans/meals/exclude', input),
       substituteIngredient: (input) => post<SubstituteResultDto>('/plans/meals/substitute', input),

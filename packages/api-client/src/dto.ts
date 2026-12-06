@@ -167,6 +167,7 @@ export interface UserSnapshotDto {
   pantry: PantryItemDto[];
   favourites: string[];
   excludedRecipes: { recipeId: string; reason: string | null }[];
+  personalExclusions: string[];
   missingForPlan: string[];
 }
 
@@ -552,6 +553,7 @@ export interface CatalogStoreDto {
   nameRu: string;
   city: string;
   region: string | null;
+  address: string | null;
 }
 
 export interface CatalogStoresDto {

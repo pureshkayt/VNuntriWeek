@@ -64,6 +64,8 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      # Ключ Яндекс.Геокодера для подсказок городов (GET /reference/geo/suggest).
+      GEOCODER_API_KEY: ${GEOCODER_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy
@@ -74,6 +76,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.web
+      args:
+        # Публичный ключ Яндекс.Карт (JS API) — запаковывается в сборку Next.js.
+        NEXT_PUBLIC_YANDEX_JS_API_KEY: ${NEXT_PUBLIC_YANDEX_JS_API_KEY:-}
     environment:
       NODE_ENV: production
       # Внутри сети compose API доступен по имени сервиса, не по localhost.

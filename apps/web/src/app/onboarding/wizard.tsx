@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { NutritionPreviewDto, UserSnapshotDto } from '@nutriweek/api-client';
 
 import { ApiErrorNotice, Card, Spinner } from '../../components/ui';
@@ -88,8 +88,26 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
 
   const stepProps = { data, saved, goNext, goBack };
 
+  // Свайпы влево/вправо листают шаги мастера на телефоне (горизонтальный жест > 60px).
+  const touchStartX = useRef<number | null>(null);
+
   return (
-    <div className="space-y-4">
+    <div
+      className="space-y-4"
+      onTouchStart={(event) => {
+        touchStartX.current = event.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(event) => {
+        const start = touchStartX.current;
+        const end = event.changedTouches[0]?.clientX ?? null;
+        touchStartX.current = null;
+        if (start === null || end === null) return;
+        const dx = end - start;
+        if (Math.abs(dx) < 60) return;
+        if (dx < 0) goNext();
+        else goBack();
+      }}
+    >
       <ol className="flex flex-wrap gap-2 text-sm">
         {STEP_TITLES.map((title, index) => (
           <li key={title}>
