@@ -52,6 +52,9 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
 
   useEffect(() => {
     const handler = (event: BeforeUnloadEvent) => {
+      // Предупреждаем только если пользователь что-то ввёл и не сохранил:
+      // простое открытие мастера не должно блокировать закрытие вкладки.
+      if (!touchedRef.current) return;
       if (savedSteps.includes(maxVisited)) return;
       event.preventDefault();
       event.returnValue = '';
@@ -63,6 +66,8 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
   // Свайпы влево/вправо листают шаги мастера на телефоне (горизонтальный жест > 60px).
   // Ref объявляется ДО раннего возврата: число хуков не должно зависеть от загрузки данных.
   const touchStartX = useRef<number | null>(null);
+  // Был ли ввод в мастер с момента последнего сохранения (для beforeunload).
+  const touchedRef = useRef(false);
 
   const data: WizardData | null =
     enums.data && allergens.data && restrictionRefs.data && equipment.data && retailers.data && me.data
@@ -85,6 +90,7 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
   const saved = async (text: string) => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.me });
     setSavedSteps((current) => (current.includes(step) ? current : [...current, step]));
+    touchedRef.current = false;
     setMessage(text);
     setStep((current) => Math.min(current + 1, STEP_TITLES.length - 1));
   };
@@ -97,6 +103,9 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
   return (
     <div
       className="space-y-4"
+      onInputCapture={() => {
+        touchedRef.current = true;
+      }}
       onTouchStart={(event) => {
         touchStartX.current = event.touches[0]?.clientX ?? null;
       }}
