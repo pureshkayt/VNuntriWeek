@@ -1,7 +1,8 @@
 # NutriWeek Web (Next.js App Router).
 # Веб проксирует /api/v1/* в API (see apps/web/next.config.ts), поэтому браузеру
 # нужен только origin веб-приложения.
-# Проверка сборки в docker не выполнена: docker на машине сборки недоступен — см. BUILD_STATUS.md.
+# Проверка сборки в docker выполнена 06.12.2026 (Docker Desktop + WSL2): по итогам прогона
+# исправлены WORKDIR/CMD рантайм-стадии — см. BUILD_STATUS.md.
 FROM node:22-alpine AS build
 RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
 WORKDIR /app
@@ -21,5 +22,8 @@ ENV NODE_ENV=production
 ENV TZ=Europe/Moscow
 WORKDIR /app
 COPY --from=build /app ./
+# Next-приложение живёт в apps/web: next start должен запускаться из его каталога,
+# иначе он не найдёт ни .next, ни изолированные node_modules pnpm (проверено прогоном 06.12.2026).
+WORKDIR /app/apps/web
 EXPOSE 3000
-CMD ["node", "apps/web/node_modules/next/dist/bin/next", "start", "-p", "3000", "-H", "0.0.0.0"]
+CMD ["node", "node_modules/next/dist/bin/next", "start", "-p", "3000", "-H", "0.0.0.0"]

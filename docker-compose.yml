@@ -1,14 +1,17 @@
 # NutriWeek — локальный запуск полного стека.
 #
-# Важно: docker на машине разработки недоступен, поэтому compose-файл написан по
-# проверенным значениям env из apps/api/src/common/config/env.ts, но НЕ проверен
-# командой `docker compose up`. Статус проверки зафиксирован в BUILD_STATUS.md.
+# Проверено запуском 06.12.2026 (Docker Desktop 4.101 + WSL2): `docker compose up` поднимает
+# db/api/web, миграции и сид применяются командами ниже, смоук tools/smoke-plan.mjs проходит
+# против контейнерного стека (SMOKE PLAN: OK, 0 unexpected statuses). По итогам прогона
+# исправлены Dockerfile.web (WORKDIR/CMD рантайм-стадии) и схема env API (пустые переменные).
 #
 # Запуск:
-#   docker compose up --build db api web
-#   миграции: docker compose run --rm api node ./node_modules/prisma/build/index.js migrate deploy
+#   docker compose up -d --build db api web
+#   миграции: docker compose run --rm api pnpm --filter @nutriweek/api exec prisma migrate deploy
 #   сид:      docker compose run --rm api pnpm --filter @nutriweek/api run db:seed
 #   бот (только при наличии TELEGRAM_BOT_TOKEN): docker compose --profile bot up --build
+# На машине разработки, где порты 3000/3001 заняты dev-серверами, используется
+# docker-compose.local.yml (см. его комментарии).
 name: nutriweek
 
 services:

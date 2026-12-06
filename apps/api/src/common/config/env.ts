@@ -6,12 +6,17 @@ const booleanFlag = (defaultValue: boolean) =>
     .optional()
     .transform((value) => (value === undefined ? defaultValue : value === 'true' || value === '1' || value === 'yes'));
 
-const optionalText = z
-  .string()
-  .min(1)
-  .max(500)
-  .optional()
-  .transform((value) => (value && value.trim().length > 0 ? value.trim() : undefined));
+// Пустая строка (типичный случай docker compose / k8s: переменная объявлена, но не задана)
+// трактуется как «значение не задано», а не как ошибка валидации.
+const optionalText = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim().length === 0 ? undefined : value),
+  z
+    .string()
+    .min(1)
+    .max(500)
+    .optional()
+    .transform((value) => (value && value.trim().length > 0 ? value.trim() : undefined)),
+);
 
 /**
  * Серверное окружение. Обязательные значения проверяются до старта приложения:

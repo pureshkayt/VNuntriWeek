@@ -1,0 +1,21 @@
+# Переопределение для ЛОКАЛЬНОГО запуска полного стека в Docker на машине разработки.
+# Базовый docker-compose.yml поднимает db/api/web на стандартных портах 5432/3001/3000 —
+# здесь те же порты, но с явным !override (замена списка портов базового файла, а не добавление),
+# чтобы не конфликтовать с dev-серверами, если они запущены.
+#
+# Запуск полного стека (контейнеры на стандартных портах):
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build db api web
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml run --rm api node ./node_modules/prisma/build/index.js migrate deploy
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml run --rm api pnpm --filter @nutriweek/api run db:seed
+# После этого веб: http://localhost:3000, API: http://localhost:3001.
+services:
+  db:
+    # Хост-порт не публикуем: api ходит к базе по внутренней сети compose (db:5432),
+    # а 5432 на хосте занят локальным PostgreSQL машины разработки.
+    ports: !override []
+  api:
+    ports: !override
+      - "3001:3001"
+  web:
+    ports: !override
+      - "3000:3000"
