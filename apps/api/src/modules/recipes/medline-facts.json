@@ -1,0 +1,101 @@
+[
+  {
+    "slug": "stovetop-quinoa",
+    "url": "https://medlineplus.gov/recipes/stovetop-quinoa/",
+    "title": "Stovetop Quinoa",
+    "servings": 4,
+    "servingSize": "3/4 cup",
+    "kcal": 160,
+    "proteinG": 6,
+    "fatG": 2.5,
+    "carbsG": 27
+  },
+  {
+    "slug": "sauteed-zucchini",
+    "url": "https://medlineplus.gov/recipes/sauteed-zucchini/",
+    "title": "Sautéed Zucchini",
+    "servings": 4,
+    "servingSize": "3/4 cup (100 grams)",
+    "kcal": 40,
+    "proteinG": 1,
+    "fatG": 2.5,
+    "carbsG": 3
+  },
+  {
+    "slug": "potato-wedges",
+    "url": "https://medlineplus.gov/recipes/potato-wedges/",
+    "title": "Potato Wedges",
+    "servings": 8,
+    "servingSize": "3 wedges (119 grams)",
+    "kcal": 160,
+    "proteinG": 3,
+    "fatG": 5,
+    "carbsG": 25
+  },
+  {
+    "slug": "perfect-hard-cooked-eggs",
+    "url": "https://medlineplus.gov/recipes/perfect-hard-cooked-eggs/",
+    "title": "Perfect Hard-Cooked Eggs",
+    "servings": 1,
+    "servingSize": "1 egg (50 grams)",
+    "kcal": 70,
+    "proteinG": 6,
+    "fatG": 5,
+    "carbsG": 0
+  },
+  {
+    "slug": "sauteed-peppers",
+    "url": "https://medlineplus.gov/recipes/sauteed-peppers/",
+    "title": "Sauteed Peppers",
+    "servings": 6,
+    "servingSize": "2/3 cup (88 grams)",
+    "kcal": 50,
+    "proteinG": 1,
+    "fatG": 2.5,
+    "carbsG": 6
+  },
+  {
+    "slug": "roasted-cauliflower-steaks",
+    "url": "https://medlineplus.gov/recipes/roasted-cauliflower-steaks/",
+    "title": "Roasted Cauliflower Steaks",
+    "servings": 6,
+    "servingSize": "1/2 cup",
+    "kcal": 50,
+    "proteinG": 2,
+    "fatG": 2.5,
+    "carbsG": 6
+  },
+  {
+    "slug": "veggie-skillet-eggs",
+    "url": "https://medlineplus.gov/recipes/veggie-skillet-eggs/",
+    "title": "Veggie Skillet Eggs",
+    "servings": 6,
+    "servingSize": "1 wedge (139 grams)",
+    "kcal": 130,
+    "proteinG": 8,
+    "fatG": 8,
+    "carbsG": 5
+  },
+  {
+    "slug": "green-pea-soup",
+    "url": "https://medlineplus.gov/recipes/green-pea-soup/",
+    "title": "Green Pea Soup",
+    "servings": 4,
+    "servingSize": "1 cup (276 grams)",
+    "kcal": 120,
+    "proteinG": 9,
+    "fatG": 0.5,
+    "carbsG": 22
+  },
+  {
+    "slug": "breakfast-banana-split",
+    "url": "https://medlineplus.gov/recipes/breakfast-banana-split/",
+    "title": "Breakfast Banana Split",
+    "servings": 2,
+    "servingSize": "1/2 banana split",
+    "kcal": 190,
+    "proteinG": 5,
+    "fatG": 3,
+    "carbsG": 38
+  }
+]

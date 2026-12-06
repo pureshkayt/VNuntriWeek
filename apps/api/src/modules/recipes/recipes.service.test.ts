@@ -478,13 +478,13 @@ describe('RecipesService: честное питание', () => {
     expect(item.ingredients[1]?.unit).toBe('грамм');
   });
 
-  it('exact=true только когда ценность блюда подтверждена и все граммы известны', async () => {
+  it('перевод мл в граммы без плотности остаётся оценкой даже у подтверждённого блюда', async () => {
     const confirmed = recipe({ id: PANCAKE_ID, slug: 'blini-podtverzhdeny', nutritionKnown: true });
     const { service } = build({ recipes: [confirmed] });
 
     const result = await service.detail(PANCAKE_ID, null);
 
-    expect(result.nutritionExact).toBe(true);
+    expect(result.nutritionExact).toBe(false);
     expect(result.unknownShare).toBe(0);
     expect(result.nutritionPerServing.kcal).toBe(Math.round((500 * 0.6 + 200 * 3.4) / 4));
   });

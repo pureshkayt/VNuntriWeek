@@ -46,6 +46,7 @@ export interface RecipeSearchResultDto {
 }
 
 export interface RecipeIngredientDto {
+  nutritionSource: string | null;
   id: string;
   ingredientId: string;
   nameRu: string;
@@ -70,6 +71,7 @@ export interface RecipeSafetyDto {
 }
 
 export interface RecipeDetailDto {
+  original: { url: string; title: string; servingSize: string; kcal: number; proteinG: number; fatG: number; carbsG: number } | null;
   id: string;
   slug: string;
   titleRu: string;

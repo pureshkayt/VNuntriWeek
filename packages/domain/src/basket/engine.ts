@@ -14,6 +14,7 @@
 
 import { OPTIMIZER_DEFAULTS } from '@nutriweek/shared';
 import { evaluateFreshness } from '../catalog/freshness.js';
+import { buildBlockedAllergenCodes } from '../recipes/filtering.js';
 import type { Lookups } from '../recipes/scaling.js';
 import type {
   BasketAlternative,
@@ -102,7 +103,7 @@ export function buildBasket(input: BasketEngineInput): BasketEngineResult {
   const warnings: string[] = [];
   const budgetKopecks = input.budgetKopecks ?? input.user.weeklyBudgetKopecks;
 
-  const blockedAllergenCodes = new Set(input.user.allergens.map((allergen) => allergen.code));
+  const blockedAllergenCodes = new Set(buildBlockedAllergenCodes(input.user));
 
   const aggregated = aggregateDemand({
     plan: input.plan,
@@ -218,6 +219,7 @@ export function buildBasket(input: BasketEngineInput): BasketEngineResult {
   }
 
   const allowedRetailers = new Set(chosen.retailerCodes);
+  const point = chosen.items[0]?.option.lines[0]?.candidate.candidate.storeId;
   const items: BasketItemDraft[] = [];
   const cheaperAlternatives: SavingsOption[] = [];
   const demandByIngredient = new Map(demands.map((demand) => [demand.ingredientId, demand]));
@@ -225,7 +227,9 @@ export function buildBasket(input: BasketEngineInput): BasketEngineResult {
   let usesDemoCatalog = false;
 
   for (const pool of pools) {
-    const pack = packForStrategy(pool, allowedRetailers);
+    const pack = packForStrategy(maxStoreCount === 1 ? {
+      ...pool, ranked: pool.ranked.filter(({ candidate }) => candidate.storeId === point),
+    } : pool, allowedRetailers);
     if (!pack.best) {
       unmet.push({
         ingredientId: pool.ingredientId,

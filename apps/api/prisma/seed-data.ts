@@ -20,6 +20,9 @@
 
 // ───────────────────────────────Типы────────────────────────────────
 
+import usda from './usda-sr28.json' with { type: 'json' };
+import { adaptations } from './medline-adaptations.js';
+
 export interface UnitSeed {
   code: string;
   nameRu: string;
@@ -846,7 +849,13 @@ export const equipment: EquipmentSeed[] = [
 // (packages/domain/src/units/conversion.ts). Поэтому значения ниже — закладка на всю кастрюлю/форму,
 // а не на одну порцию; калорийность на порцию = (сумма по ингредиентам) / servingsDefault.
 
+for (const {code, ndb, ...macros} of usda) {
+  const ingredient = ingredients.find(i => i.code === code);
+  if (!ingredient) throw Error(`Нет ингредиента для записи USDA ${ndb}: ${code}`);
+  ingredient.nutrition = { ...macros, confidence:'ESTIMATED', sourceName:`USDA SR28 · NDB ${ndb} (на 100 г)` };
+}
 export const recipes: RecipeSeed[] = [
+  ...adaptations,
   // ── Завтраки ──
   {
     slug: 'oatmeal-milk-banana', titleRu: 'Овсяная каша на молоке с бананом',

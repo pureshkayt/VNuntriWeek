@@ -78,7 +78,7 @@ describe('packDemand', () => {
     expect(best?.score).toBe(30_000);
   });
 
-  it('большая упаковка может быть выбрана сознательно из-за остатка', () => {
+  it('ценность остатков не перевешивает сумму, которую нужно заплатить', () => {
     const result = packDemand({
       requiredGrams: 650,
       ranked: rank([
@@ -89,12 +89,10 @@ describe('packDemand', () => {
     });
 
     const best = result.best;
-    expect(best?.lines[0]?.candidate.candidate.productId).toBe('p-1000');
-    expect(best?.totalKopecks).toBe(60_000);
-    expect(best?.leftoverCreditKopecks).toBe(18_900);
-    expect(best?.score).toBe(41_100);
-    // Более дешёвый по сумме вариант показывается как альтернатива, а не скрывается.
-    expect(result.alternatives[0]?.totalKopecks).toBe(52_000);
+    expect(best?.lines[0]?.candidate.candidate.productId).toBe('p-400');
+    expect(best?.totalKopecks).toBe(52_000);
+    expect(best?.leftoverGrams).toBe(150);
+    expect(result.alternatives[0]?.totalKopecks).toBe(60_000);
     expect(result.iterations).toBe(3);
   });
 

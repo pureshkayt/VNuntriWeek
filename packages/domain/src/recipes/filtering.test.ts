@@ -111,6 +111,10 @@ describe('сбор заблокированных аллергенов', () => {
   it('без ограничений список пуст', () => {
     expect(buildBlockedAllergenCodes(userContext())).toEqual([]);
   });
+  it('коды из справочника приложения блокируют аллергены реального каталога', () => {
+    expect(buildBlockedAllergenCodes(userContext({restrictionCodes:['gluten_free','nut_free','lactose_free']})))
+      .toEqual(expect.arrayContaining(['gluten_wheat','milk_lactose','peanut','tree_nuts']));
+  });
 });
 
 describe('информация о безопасности рецепта', () => {

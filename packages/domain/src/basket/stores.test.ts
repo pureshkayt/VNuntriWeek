@@ -182,16 +182,9 @@ describe('buildStrategies', () => {
       'PREFERRED_STORES',
     ]);
 
-    const tooMany = strategyByName(
-      buildStrategies(input({ termsByRetailerCode: new Map(Object.entries(TERMS_DELIVERY_ONLY)), maxStoreCount: 1 })),
-      'BEST_ACROSS_STORES',
-    );
-    expect(tooMany.feasible).toBe(false);
-    expect(tooMany.decisions).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ subjectId: 'BEST_ACROSS_STORES', code: 'STORE_COUNT_REDUCED', messageRu: expect.stringContaining('2 сети — больше допустимого (1)') }),
-      ]),
-    );
+    const singles = buildStrategies(input({ maxStoreCount:1 }));
+    expect(singles.length).toBe(2);
+    expect(singles.every(s=>s.stores.length===1)).toBe(true);
   });
 
   it('перебирает комбинации сетей, когда ни одна сеть не закрывает список', () => {
@@ -229,7 +222,7 @@ describe('buildStrategies', () => {
     expect(crossStore.feasible).toBe(false);
   });
 
-  it('при девяти сетях ограничивает перебор восемью и честно сообщает об этом', () => {
+  it('в режиме одной закупки сравнивает каждую сеть, даже девятую', () => {
     const notes: string[] = [];
     const manyRetailers = ['lenta', 'magnit', 'metro', 'okey', 'pyaterochka', 'samokat', 'vkusvill', 'yarche', 'azbuka'];
     const results = buildStrategies(
@@ -249,12 +242,10 @@ describe('buildStrategies', () => {
       }),
     );
 
-    // 1 «по позициям» + 8 одиночных (девятая сеть отброшена), лимит 1 → комбинаций нет.
     expect(results).toHaveLength(9);
     const singles = results.filter((result) => result.name === 'SINGLE_STORE').map((result) => result.retailerCodes[0]);
-    expect(singles).toHaveLength(8);
-    expect(manyRetailers.filter((code) => !singles.includes(code))).toHaveLength(1);
-    expect(notes.join('\n')).toContain('перебор комбинаций ограничен 8 сетями');
+    expect(singles).toEqual(manyRetailers.sort());
+    expect(notes).toEqual([]);
   });
 });
 
@@ -329,8 +320,6 @@ describe('chooseStrategy', () => {
     );
     expect(magnitOnly?.totalKopecks).toBe(37_000);
     expect(magnitOnly?.missingIngredients.map((item) => item.ingredientId)).toEqual(['oil']);
-    // Вторым идёт «лучшая цена по позициям»: он тоже полный, но требует 3 сети при лимите 2.
-    expect(choice.alternatives[0]?.name).toBe('BEST_ACROSS_STORES');
-    expect(choice.alternatives[0]?.storeLimitExceeded).toBe(true);
+    expect(choice.alternatives.every(s=>!s.storeLimitExceeded)).toBe(true);
   });
 });

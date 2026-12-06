@@ -29,12 +29,17 @@ export const MEAL_SLOTS_BY_CATEGORY: Record<RecipeCategory, MealType[]> = {
 
 /** Отображение кода ограничения на обязательные флаги рецепта. */
 const RESTRICTION_RECIPE_FLAGS: Record<string, 'isVegetarian' | 'isVegan'> = {
+  vegetarian: 'isVegetarian',
+  vegan: 'isVegan',
   VEGETARIAN: 'isVegetarian',
   VEGAN: 'isVegan',
 };
 
 /** Отображение кода ограничения на коды аллергенов из реестра. */
 export const RESTRICTION_ALLERGEN_CODES: Record<string, string[]> = {
+  gluten_free: ['gluten_wheat', 'gluten'],
+  lactose_free: ['milk_lactose', 'milk', 'lactose'],
+  nut_free: ['tree_nuts', 'peanut', 'nuts'],
   NO_GLUTEN: ['gluten'],
   NO_LACTOSE: ['lactose'],
   NO_NUTS: ['nuts'],
@@ -163,6 +168,11 @@ export function filterRecipes(
     for (const ri of recipe.ingredients) {
       const ingredient = ingredientsById.get(ri.ingredientId);
       if (!ingredient) continue;
+      if ((user.restrictionCodes.includes('no_pork') && /^(pork|gelatin)/.test(ingredient.code))
+        || (user.restrictionCodes.includes('no_beef') && /^(beef|broth_beef|gelatin)/.test(ingredient.code))) {
+        nameHit = ingredient.nameRu;
+        break;
+      }
       if (dislikedCategories.has(normalizeText(ingredient.category))) {
         categoryHit = ingredient.category;
         break;

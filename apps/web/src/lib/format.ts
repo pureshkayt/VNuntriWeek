@@ -53,7 +53,7 @@ export function formatAge(value: number | null | undefined): string {
 export function fidelityText(known: boolean, unknownShare: number | null | undefined): string {
   if (known) return 'КБЖУ посчитаны точно по составу блюд';
   if (typeof unknownShare === 'number') {
-    return `Часть рациона без точных КБЖУ: ${formatPercent(unknownShare, 1)} — итог приблизительный`;
+    return unknownShare>0 ? `Для ${formatPercent(unknownShare, 1)} массы ингредиентов нет пищевой ценности. Итог неполный.` : 'Оценка по справочным значениям продуктов и массе порций.';
   }
   return 'Точность КБЖУ API не вернул';
 }

@@ -1,0 +1,274 @@
+[
+  {
+    "code": "egg_chicken",
+    "ndb": "01123",
+    "proteinG": 12.56,
+    "fatG": 9.51,
+    "carbsG": 0.72,
+    "kcal": 143
+  },
+  {
+    "code": "oil_olive",
+    "ndb": "04053",
+    "proteinG": 0,
+    "fatG": 100,
+    "carbsG": 0,
+    "kcal": 884
+  },
+  {
+    "code": "oil_sunflower",
+    "ndb": "04506",
+    "proteinG": 0,
+    "fatG": 100,
+    "carbsG": 0,
+    "kcal": 884
+  },
+  {
+    "code": "oat_flakes",
+    "ndb": "08120",
+    "proteinG": 13.15,
+    "fatG": 6.52,
+    "carbsG": 67.7,
+    "kcal": 379
+  },
+  {
+    "code": "apple",
+    "ndb": "09003",
+    "proteinG": 0.26,
+    "fatG": 0.17,
+    "carbsG": 13.81,
+    "kcal": 52
+  },
+  {
+    "code": "banana",
+    "ndb": "09040",
+    "proteinG": 1.09,
+    "fatG": 0.33,
+    "carbsG": 22.84,
+    "kcal": 89
+  },
+  {
+    "code": "pear",
+    "ndb": "09252",
+    "proteinG": 0.36,
+    "fatG": 0.14,
+    "carbsG": 15.23,
+    "kcal": 57
+  },
+  {
+    "code": "plum",
+    "ndb": "09279",
+    "proteinG": 0.7,
+    "fatG": 0.28,
+    "carbsG": 11.42,
+    "kcal": 46
+  },
+  {
+    "code": "beetroot",
+    "ndb": "11080",
+    "proteinG": 1.61,
+    "fatG": 0.17,
+    "carbsG": 9.56,
+    "kcal": 43
+  },
+  {
+    "code": "broccoli",
+    "ndb": "11090",
+    "proteinG": 2.82,
+    "fatG": 0.37,
+    "carbsG": 6.64,
+    "kcal": 34
+  },
+  {
+    "code": "cabbage",
+    "ndb": "11109",
+    "proteinG": 1.28,
+    "fatG": 0.1,
+    "carbsG": 5.8,
+    "kcal": 25
+  },
+  {
+    "code": "carrot",
+    "ndb": "11124",
+    "proteinG": 0.93,
+    "fatG": 0.24,
+    "carbsG": 9.58,
+    "kcal": 41
+  },
+  {
+    "code": "cauliflower",
+    "ndb": "11135",
+    "proteinG": 1.92,
+    "fatG": 0.28,
+    "carbsG": 4.97,
+    "kcal": 25
+  },
+  {
+    "code": "cucumber",
+    "ndb": "11205",
+    "proteinG": 0.65,
+    "fatG": 0.11,
+    "carbsG": 3.63,
+    "kcal": 15
+  },
+  {
+    "code": "eggplant",
+    "ndb": "11209",
+    "proteinG": 0.98,
+    "fatG": 0.18,
+    "carbsG": 5.88,
+    "kcal": 25
+  },
+  {
+    "code": "garlic",
+    "ndb": "11215",
+    "proteinG": 6.36,
+    "fatG": 0.5,
+    "carbsG": 33.06,
+    "kcal": 149
+  },
+  {
+    "code": "mushrooms_champignon",
+    "ndb": "11260",
+    "proteinG": 3.09,
+    "fatG": 0.34,
+    "carbsG": 3.26,
+    "kcal": 22
+  },
+  {
+    "code": "onion",
+    "ndb": "11282",
+    "proteinG": 1.1,
+    "fatG": 0.1,
+    "carbsG": 9.34,
+    "kcal": 40
+  },
+  {
+    "code": "parsley",
+    "ndb": "11297",
+    "proteinG": 2.97,
+    "fatG": 0.79,
+    "carbsG": 6.33,
+    "kcal": 36
+  },
+  {
+    "code": "dill",
+    "ndb": "02045",
+    "proteinG": 3.46,
+    "fatG": 1.12,
+    "carbsG": 7.02,
+    "kcal": 43
+  },
+  {
+    "code": "peas_green",
+    "ndb": "11312",
+    "proteinG": 5.22,
+    "fatG": 0.4,
+    "carbsG": 13.62,
+    "kcal": 77
+  },
+  {
+    "code": "potato",
+    "ndb": "11352",
+    "proteinG": 2.05,
+    "fatG": 0.09,
+    "carbsG": 17.49,
+    "kcal": 77
+  },
+  {
+    "code": "spinach",
+    "ndb": "11457",
+    "proteinG": 2.86,
+    "fatG": 0.39,
+    "carbsG": 3.63,
+    "kcal": 23
+  },
+  {
+    "code": "zucchini",
+    "ndb": "11477",
+    "proteinG": 1.21,
+    "fatG": 0.32,
+    "carbsG": 3.11,
+    "kcal": 17
+  },
+  {
+    "code": "tomato",
+    "ndb": "11529",
+    "proteinG": 0.88,
+    "fatG": 0.2,
+    "carbsG": 3.89,
+    "kcal": 18
+  },
+  {
+    "code": "bell_pepper",
+    "ndb": "11821",
+    "proteinG": 0.99,
+    "fatG": 0.3,
+    "carbsG": 6.03,
+    "kcal": 31
+  },
+  {
+    "code": "walnuts",
+    "ndb": "12155",
+    "proteinG": 15.23,
+    "fatG": 65.21,
+    "carbsG": 13.71,
+    "kcal": 654
+  },
+  {
+    "code": "lentils_red",
+    "ndb": "16144",
+    "proteinG": 23.91,
+    "fatG": 2.17,
+    "carbsG": 63.1,
+    "kcal": 358
+  },
+  {
+    "code": "honey",
+    "ndb": "19296",
+    "proteinG": 0.3,
+    "fatG": 0,
+    "carbsG": 82.4,
+    "kcal": 304
+  },
+  {
+    "code": "sugar_white",
+    "ndb": "19335",
+    "proteinG": 0,
+    "fatG": 0,
+    "carbsG": 99.98,
+    "kcal": 387
+  },
+  {
+    "code": "buckwheat",
+    "ndb": "20009",
+    "proteinG": 11.73,
+    "fatG": 2.71,
+    "carbsG": 74.95,
+    "kcal": 346
+  },
+  {
+    "code": "bulgur",
+    "ndb": "20012",
+    "proteinG": 12.29,
+    "fatG": 1.33,
+    "carbsG": 75.87,
+    "kcal": 342
+  },
+  {
+    "code": "quinoa",
+    "ndb": "20035",
+    "proteinG": 14.12,
+    "fatG": 6.07,
+    "carbsG": 64.16,
+    "kcal": 368
+  },
+  {
+    "code": "rice_white",
+    "ndb": "20444",
+    "proteinG": 7.13,
+    "fatG": 0.66,
+    "carbsG": 79.95,
+    "kcal": 365
+  }
+]

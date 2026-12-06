@@ -192,7 +192,8 @@ export function packDemand(input: PackInput): PackResult {
   }
 
   options.sort((a, b) => {
-    if (a.score !== b.score) return a.score - b.score;
+    if (a.totalKopecks !== b.totalKopecks) return a.totalKopecks - b.totalKopecks;
+    if (a.leftoverGrams !== b.leftoverGrams) return a.leftoverGrams - b.leftoverGrams;
     const idA = a.lines.map((line) => line.candidate.candidate.productId).join(',');
     const idB = b.lines.map((line) => line.candidate.candidate.productId).join(',');
     if (idA !== idB) return idA < idB ? -1 : 1;

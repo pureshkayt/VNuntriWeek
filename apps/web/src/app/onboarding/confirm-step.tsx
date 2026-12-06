@@ -24,7 +24,7 @@ export function ConfirmStep({ data, preview }: StepProps & { preview: NutritionP
     onSuccess: (fresh) => {
       queryClient.setQueryData(queryKeys.me, fresh);
       void queryClient.invalidateQueries({ queryKey: queryKeys.me });
-      router.push('/app');
+      router.push('/app/plan');
     },
   });
 
@@ -33,12 +33,12 @@ export function ConfirmStep({ data, preview }: StepProps & { preview: NutritionP
   const preferences = snapshot.preferences;
 
   return (
-    <Card title="Проверка и подтверждение" description="Ниже — то, что API уже сохранил по вашим предыдущим шагам.">
+    <Card title="Проверка и подтверждение" description="Проверьте настройки перед подбором меню.">
       {complete.error ? <ApiErrorNotice error={complete.error} /> : null}
 
       {missing.length > 0 ? (
         <Alert tone="warn" title="Планировщик ещё не может считать рацион">
-          <p>Сервер сообщил, чего не хватает: {missing.join(', ')}.</p>
+          <p>Заполните: {missing.map(k=>({profile:'профиль',goals:'цели',city:'город',retailers:'магазины'} as Record<string,string>)[k] ?? k).join(', ')}.</p>
         </Alert>
       ) : (
         <Alert tone="ok" title="Данных достаточно для генерации плана">
@@ -88,7 +88,7 @@ export function ConfirmStep({ data, preview }: StepProps & { preview: NutritionP
       {preview ? (
         <Alert tone="info">
           <p>
-            Расчёт по последнему превью шабло: {formatKcal(preview.kcalTarget)} — он не сохранён, если вы меняли профиль без
+            Предварительный расчёт: {formatKcal(preview.kcalTarget)} — он не сохранён, если вы меняли профиль без
             кнопки «Сохранить».
           </p>
         </Alert>

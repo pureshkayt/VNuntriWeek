@@ -100,7 +100,7 @@ export class UserContextService {
       batchCooking: preferences?.batchCooking ?? false,
       weeklyBudgetKopecks: num(preferences?.weeklyBudgetKopecks, 600_000),
       budgetPerPerson: preferences?.budgetPerPerson ?? false,
-      allowMultiStore: preferences?.allowMultiStore ?? true,
+      allowMultiStore: preferences?.allowMultiStore ?? false,
       includeDeliveryInBudget: preferences?.includeDeliveryInBudget ?? true,
       preferredRetailerCodes: preferred,
       retailerCodes: preferred.length > 0 ? preferred : activeCodes,

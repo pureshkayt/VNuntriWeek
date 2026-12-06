@@ -110,6 +110,9 @@ export interface RecalcBasketInput {
 export interface RecipeSearchQuery {
   q?: string;
   category?: RecipeCategory;
+  page?: number;
+  pageSize?: number;
+  maxCookMinutes?: number;
 }
 
 /** Рецепт, доступный как замена блюда (GET /plans/meals/:mealId/alternatives). */
@@ -232,6 +235,7 @@ export interface ApiClient {
    */
   recipes: {
     search(query: RecipeSearchQuery): Promise<RecipeSearchResultDto>;
+    publisher(section:string): Promise<{items:{title:string;url:string}[];fetchedAt:string;stale:boolean}>;
     bySlug(slugOrId: string): Promise<RecipeDto>;
     favourites(): Promise<FavouriteRecipeDto[]>;
     substitutions(slugOrId: string): Promise<RecipeSubstitutionsDto>;
@@ -379,6 +383,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
 
     recipes: {
       search: (query) => get<RecipeSearchResultDto>('/recipes', query as unknown as Record<string, unknown>),
+      publisher: (section) => get('/recipes/publisher-index', { section }),
       bySlug: (slugOrId) => get<RecipeDto>(`/recipes/${encodeURIComponent(slugOrId)}`),
       favourites: () => get<FavouriteRecipeDto[]>('/recipes/favourites'),
       substitutions: (slugOrId) =>

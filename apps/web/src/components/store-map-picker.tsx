@@ -71,6 +71,7 @@ export function StoreMapPicker({
         const ymaps = window.ymaps;
         await ymaps.ready();
         const center = await geocodeCity(ymaps, city);
+        if (cancelled || !containerRef.current) return;
         map = new ymaps.Map(containerRef.current, {
           center,
           zoom: 11,
@@ -91,7 +92,8 @@ export function StoreMapPicker({
           placemark.events.add('click', () => toggleRef.current(store.id));
           map.geoObjects.add(placemark);
         }
-        if (map.geoObjects.len() > 0) map.setBounds(map.geoObjects.getBounds(), { checkZoomRange: true });
+        if (!cancelled && map.geoObjects.getLength() > 0) map.setBounds(map.geoObjects.getBounds(), { checkZoomRange: true });
+        else if (!cancelled) setFailed(true);
       } catch {
         if (!cancelled) setFailed(true);
       }
@@ -104,14 +106,14 @@ export function StoreMapPicker({
     };
   }, [stores, city]);
 
-  if (!JS_KEY || failed) return null;
+  if (!JS_KEY || failed) return <p className="text-sm text-slate-600">Карта недоступна. Выберите магазин по адресу ниже.</p>;
 
   return (
     <div className="space-y-1">
       <p className="text-xs text-slate-500">
         Карта магазинов города: клик по метке отмечает магазин в списке ниже. Без адреса метка не ставится.
       </p>
-      <div ref={containerRef} className="h-72 w-full rounded-xl border border-slate-200" />
+      <div data-map ref={containerRef} className="h-72 w-full rounded-xl border border-slate-200" />
     </div>
   );
 }

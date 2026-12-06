@@ -9,6 +9,8 @@ import type { AuthUser, AuthenticatedRequest } from '../../common/auth/types.js'
 import { ZodValidationPipe } from '../../common/http/zod-validation.pipe.js';
 import { RECIPES_SERVICE_TOKEN } from './recipes.service.js';
 import type { RecipesService } from './recipes.service.js';
+import { publisherIndex, type PublisherSection } from './publisher.js';
+import { ServiceUnavailableException } from '@nestjs/common';
 
 /** Идентификатор блюда в URL: uuid или slug. */
 const recipeRefSchema = z.union([idSchema, slugSchema]);
@@ -42,6 +44,13 @@ export class RecipesController {
   @ApiResponse({ status: 200, description: 'У анонима safeForUser = null и requiresAuth = true.' })
   async search(@Query(new ZodValidationPipe(recipeSearchSchema)) query: RecipeSearchInput, @Req() request: AuthenticatedRequest) {
     return this.recipes.search(query, request.user?.id ?? null);
+  }
+
+  @Public()
+  @Get('publisher-index')
+  async publisher(@Query('section', new ZodValidationPipe(z.enum(['breakfast','soups','salads','dinner']).default('breakfast'))) section:PublisherSection) {
+    try { return await publisherIndex(section); }
+    catch { throw new ServiceUnavailableException('Не удалось загрузить рецепты MedlinePlus. Попробуйте позже.'); }
   }
 
   @Get('favourites')

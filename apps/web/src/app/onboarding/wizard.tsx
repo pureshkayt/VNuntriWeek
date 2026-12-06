@@ -43,31 +43,25 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
   const [message, setMessage] = useState<string | null>(null);
   // Шаги, которые пользователь уже сохранил на сервере: по ним решаем,
   // предупреждать ли о перезагрузке страницы с несохранёнными данными.
-  const [savedSteps, setSavedSteps] = useState<number[]>([]);
-  const [maxVisited, setMaxVisited] = useState(step);
-
-  useEffect(() => {
-    setMaxVisited((current) => Math.max(current, step));
-  }, [step]);
+  const dirtySteps = useRef(new Set<number>());
 
   useEffect(() => {
     const handler = (event: BeforeUnloadEvent) => {
       // Предупреждаем только если пользователь что-то ввёл и не сохранил:
       // простое открытие мастера не должно блокировать закрытие вкладки.
-      if (!touchedRef.current) return;
-      if (savedSteps.includes(maxVisited)) return;
+      if (!dirtySteps.current.size) return;
       event.preventDefault();
       event.returnValue = '';
     };
     window.addEventListener('beforeunload', handler);
     return () => window.removeEventListener('beforeunload', handler);
-  }, [savedSteps, maxVisited]);
+  }, []);
 
   // Свайпы влево/вправо листают шаги мастера на телефоне (горизонтальный жест > 60px).
   // Ref объявляется ДО раннего возврата: число хуков не должно зависеть от загрузки данных.
   const touchStartX = useRef<number | null>(null);
   // Был ли ввод в мастер с момента последнего сохранения (для beforeunload).
-  const touchedRef = useRef(false);
+  const touchStartY = useRef<number | null>(null);
 
   const data: WizardData | null =
     enums.data && allergens.data && restrictionRefs.data && equipment.data && retailers.data && me.data
@@ -84,13 +78,12 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
   if (!data) {
     const failed = [enums, allergens, restrictionRefs, equipment, retailers, me].find((query) => query.error);
     if (failed?.error) return <ApiErrorNotice error={failed.error} />;
-    return <Spinner text="Загружаем справочники и ваш профиль из API..." />;
+    return <Spinner text="Загружаем настройки питания…" />;
   }
 
   const saved = async (text: string) => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.me });
-    setSavedSteps((current) => (current.includes(step) ? current : [...current, step]));
-    touchedRef.current = false;
+    dirtySteps.current.delete(step);
     setMessage(text);
     setStep((current) => Math.min(current + 1, STEP_TITLES.length - 1));
   };
@@ -104,10 +97,11 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
     <div
       className="space-y-4"
       onInputCapture={() => {
-        touchedRef.current = true;
+        dirtySteps.current.add(step);
       }}
       onTouchStart={(event) => {
         touchStartX.current = event.touches[0]?.clientX ?? null;
+        touchStartY.current = event.touches[0]?.clientY ?? null;
       }}
       onTouchEnd={(event) => {
         const start = touchStartX.current;
@@ -115,22 +109,26 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
         touchStartX.current = null;
         if (start === null || end === null) return;
         const dx = end - start;
-        if (Math.abs(dx) < 60) return;
+        if (Math.abs(dx) < 60 || Math.abs(dx)<1.5*Math.abs((event.changedTouches[0]?.clientY ?? 0)-(touchStartY.current ?? 0))) return;
+        if ((event.target as Element).closest('input,select,[data-map]')) return;
         if (dx < 0) goNext();
         else goBack();
       }}
     >
+      <div className="flex items-center justify-between gap-4"><span className="eyebrow">Шаг {step+1} из {STEP_TITLES.length}</span><progress aria-label="Шаг настройки" className="h-2 w-1/2" max={STEP_TITLES.length} value={step+1}/></div>
       <ol className="flex flex-wrap gap-2 text-sm">
         {STEP_TITLES.map((title, index) => (
           <li key={title}>
             <button
-              type="button"
+               type="button"
+               aria-current={index===step?'step':undefined}
+               aria-label={`${index+1}. ${title}`}
               onClick={() => setStep(index)}
               className={`rounded-lg border px-3 py-1.5 ${
                 index === step ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white text-slate-700'
               }`}
             >
-              {index + 1}. {title}
+              {index + 1}<span className={index===step?'':'hidden sm:inline'}>. {title}</span>
             </button>
           </li>
         ))}

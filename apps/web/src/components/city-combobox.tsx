@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { TextInput } from './ui';
 import { getApi } from '../lib/client-api';
@@ -13,13 +13,17 @@ import { getApi } from '../lib/client-api';
  */
 export function CityCombobox({ value, onChange }: { value: string; onChange: (next: string) => void }) {
   const [query, setQuery] = useState(value);
+  useEffect(()=>{
+    const timer=setTimeout(()=>setQuery(value.trim()),300);
+    return ()=>clearTimeout(timer);
+  },[value]);
   const [open, setOpen] = useState(false);
   const suggestions = useQuery({
     queryKey: ['city-suggestions', query],
     queryFn: () => getApi().reference.geoSuggest(query.trim()),
     // Подсказки нужны только пока пользователь печатает новое значение: при уже
     // выбранном городе (открытый скрытый шаг) запрос не улетает.
-    enabled: query.trim().length >= 2 && query.trim() !== value.trim(),
+    enabled: open && query.length >= 2 && query===value.trim(),
     retry: false,
   });
   const items = suggestions.data?.suggestions ?? [];
@@ -31,19 +35,19 @@ export function CityCombobox({ value, onChange }: { value: string; onChange: (ne
   }
 
   return (
-    <div className="relative">
+    <div className="relative" onBlur={event=>{if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);}}>
       <TextInput
-        value={query}
+        value={value}
         required
         placeholder="Например: Казань"
         onChange={(event) => {
-          setQuery(event.target.value);
           onChange(event.target.value);
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
+        onKeyDown={event=>{if(event.key==='Escape')setOpen(false);}}
       />
-      {open && query.trim().length >= 2 && items.length > 0 ? (
+      {open && query===value.trim() && query.length >= 2 && items.length > 0 ? (
         <ul className="absolute z-10 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg">
           {items.map((item) => (
             <li key={item}>

@@ -41,10 +41,10 @@ export function OrganizationStep({ data, saved, goBack }: StepProps) {
     },
   });
 
-  if (mutation.error) return <ApiErrorNotice error={mutation.error} />;
 
   return (
     <Card title="Домохозяйство и кухня" description="Эти же значения планировщик использует по умолчанию.">
+      {mutation.error && <ApiErrorNotice error={mutation.error}/>}
       <div className="grid gap-3 sm:grid-cols-2">
         <NumberField
           label="Сколько человек ест по этому плану"

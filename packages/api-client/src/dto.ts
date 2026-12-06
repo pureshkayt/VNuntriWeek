@@ -359,6 +359,7 @@ export interface RecipeSearchResultDto {
 }
 
 export interface RecipeIngredientDto {
+  nutritionSource: string | null;
   id: string;
   ingredientId: string;
   nameRu: string;
@@ -383,6 +384,7 @@ export interface RecipeSafetyDto {
 }
 
 export interface RecipeDto extends RecipeListItemDto {
+  original: { url: string; title: string; servingSize: string; kcal: number; proteinG: number; fatG: number; carbsG: number } | null;
   ingredients: RecipeIngredientDto[];
   steps: RecipeStepDto[];
   equipmentCodes: string[];

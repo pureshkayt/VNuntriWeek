@@ -75,10 +75,10 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
     },
   });
 
-  if (mutation.error) return <ApiErrorNotice error={mutation.error} />;
 
   return (
     <Card title="Цели и предпочтения" description="Цель и тонкости влияют на калорийность, подбор блюд и список покупок.">
+      {mutation.error && <ApiErrorNotice error={mutation.error}/>}
       <fieldset>
         <legend className="mb-2 text-sm font-medium">Ваша цель</legend>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -98,7 +98,7 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
         </div>
       </fieldset>
 
-      <fieldset>
+      <details className="fold"><summary>Вкусы и разнообразие</summary><div className="space-y-4"><fieldset>
         <legend className="mb-2 text-sm font-medium">Дополнительно (по желанию)</legend>
         <div className="space-y-2">
           {EXTRA_GOALS.map((goal) => (
@@ -182,13 +182,14 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
         />
       </fieldset>
 
-      <IngredientPicker label="Любимые ингредиенты" hint="Поиск по справочнику ингредиентов API." ids={favourites} onChange={setFavourites} />
+      <IngredientPicker label="Любимые ингредиенты" hint="Начните вводить название продукта." ids={favourites} onChange={setFavourites} />
       <IngredientPicker
         label="Нелюбимые ингредиенты"
         hint="Эти продукты планировщик будет исключать из блюд."
         ids={disliked}
         onChange={setDisliked}
       />
+      </div></details>
 
       <div className="flex gap-2">
         <Button type="button" tone="secondary" onClick={goBack}>

@@ -5,7 +5,6 @@ import { useState } from 'react';
 
 import { Alert, ApiErrorNotice, Button, Card, Field, Select, TextInput } from '../../components/ui';
 import { getApi } from '../../lib/client-api';
-import { ENUM_OPTIONS, knownOnly } from '../../lib/enums';
 import { queryKeys } from '../../lib/query-keys';
 import type { StepProps } from './types';
 
@@ -38,7 +37,7 @@ export function RestrictionsStep({ data, saved, goBack, goNext }: StepProps) {
           allergenId: allergen.id,
           severity: (severities[allergen.id] ?? 'MODERATE') as SeverityValue,
         })),
-        restrictionCodes: knownOnly(ENUM_OPTIONS.restrictionKinds, restrictionCodes),
+        restrictionCodes,
         personalExclusions: personalExclusions.map((value) => value.trim()).filter((value) => value.length >= 2),
       }),
     onSuccess: () => {
@@ -47,13 +46,13 @@ export function RestrictionsStep({ data, saved, goBack, goNext }: StepProps) {
     },
   });
 
-  if (mutation.error) return <ApiErrorNotice error={mutation.error} />;
 
   return (
     <Card
       title="Аллергии и ограничения"
       description="Планировщик жёстко исключает блюда с выбранными аллергенами; ограничения питания сужают подбор."
     >
+      {mutation.error && <ApiErrorNotice error={mutation.error}/>}
       <Alert tone="info">
         <p>
           Если аллергий и ограничений нет — ничего не отмечайте и просто продолжайте: пустой список это нормальный

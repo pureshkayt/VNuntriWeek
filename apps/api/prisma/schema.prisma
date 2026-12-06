@@ -307,7 +307,7 @@ model UserPreferences {
   batchCooking              Boolean  @default(false)
   weeklyBudgetKopecks       Int      @default(600000)
   budgetPerPerson           Boolean  @default(false)
-  allowMultiStore           Boolean  @default(true)
+  allowMultiStore           Boolean  @default(false)
   includeDeliveryInBudget   Boolean  @default(true)
   preferredRetailers        String[] @default([])
   // Выбор витрины: город и конкретные магазины сети (для актуальных цен/наличия).

@@ -21,8 +21,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <h1 className="mb-3 text-xl font-semibold">Не удалось войти в аккаунт</h1>
           <ApiErrorNotice error={error} />
           <p className="mt-3 text-sm text-slate-600">
-            Это не «вы вышли»: приложение не получило ответ от API. Проверьте, что запущен apps/api и что веб обращается к
-            нему по адресу из переменной окружения.
+            Не удалось проверить сессию. Обновите страницу через минуту.
           </p>
         </main>
       );
@@ -33,7 +32,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <AppNav user={user} />
-      <main className="mx-auto max-w-6xl px-4 pb-12">{children}</main>
+      <main className="workspace">{children}</main>
     </>
   );
 }

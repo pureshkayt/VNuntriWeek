@@ -13,11 +13,8 @@ export function DemoCatalogBadge({ usesDemoCatalog }: { usesDemoCatalog: boolean
 export function DemoCatalogNotice({ usesDemoCatalog }: { usesDemoCatalog: boolean }) {
   if (!usesDemoCatalog) return null;
   return (
-    <Alert tone="warn" title="Цены и товары взяты из демонстрационного каталога">
-      <p>
-        Реальные выгрузки сетей не подключены: в расчёте участвуют демо-позиции. Итоговую сумму нельзя считать ценой заказа в
-        магазине.
-      </p>
+    <Alert tone="warn" title="Есть демонстрационные цены">
+      <p>Перед покупкой уточните цены в магазине. Сумма расчёта не является ценой заказа.</p>
     </Alert>
   );
 }
@@ -25,7 +22,7 @@ export function DemoCatalogNotice({ usesDemoCatalog }: { usesDemoCatalog: boolea
 export function OptimalityNotice({ optimalGuaranteed }: { optimalGuaranteed: boolean }) {
   if (optimalGuaranteed) return null;
   return (
-    <Alert tone="info" title="Подбор не оптимален">
+    <Alert tone="info" title="Как сравниваем варианты">
       <p>
         Генератор даёт приемлемый вариант, а не математически лучший: цена и покрытие продуктов могут быть лучше в другой
         комбинации блюд и магазинов.
@@ -68,13 +65,12 @@ export function BlockedNotice({ reasons }: { reasons: readonly string[] }) {
   if (reasons.length === 0) return null;
   return (
     <Alert tone="danger" title="Расчёт заблокирован правилом безопасности">
-      <p>Причины от API:</p>
       <ul className="list-disc pl-5 text-slate-700">
         {reasons.map((reason) => (
           <li key={reason}>{reason}</li>
         ))}
       </ul>
-      <p className="text-slate-700">Числа рациона в этом случае не показываются: сервер их не рассчитал.</p>
+      <p className="text-slate-700">В этой ситуации персональную норму лучше обсудить со специалистом.</p>
     </Alert>
   );
 }

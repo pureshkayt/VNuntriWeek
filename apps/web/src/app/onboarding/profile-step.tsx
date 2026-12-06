@@ -224,7 +224,7 @@ export function ProfileStep({
       </Card>
 
       {preview && preview.allowed ? (
-        <Card title="Ориентиры расчёта" description="Ответ API: базовый обмен, расход с активностью и целевая калорийность">
+        <Card title="Ориентиры расчёта" description="Базовый обмен, расход с активностью и цель на день">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label="Базовый обмен (BMR)" value={formatKcal(preview.bmrKcal)} />
             <Stat label="Расход с активностью (TDEE)" value={formatKcal(preview.tdeeKcal)} />

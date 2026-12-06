@@ -12,7 +12,7 @@
  * «бесплатно получилось»).
  */
 
-import { OPTIMIZER_DEFAULTS, type StorageClass } from '@nutriweek/shared';
+import type { StorageClass } from '@nutriweek/shared';
 import type { DecisionRecord, ProductCandidate, StoreSummaryDraft, StoreTerms } from '../types.js';
 import type { RankedCandidate } from './candidates.js';
 import { packDemand, type PackOption } from './packing.js';
@@ -269,6 +269,24 @@ export function buildStrategies(input: StrategyInput): StrategyResult[] {
 
   const allRetailerCodes = [...new Set(input.pools.flatMap((pool) => pool.ranked.map((entry) => entry.candidate.retailerCode)))].sort();
 
+  // Сравниваем целые корзины отдельных точек. Цены сети без адреса —
+  // отдельная витрина, а не подтверждение наличия в конкретном филиале.
+  if (input.maxStoreCount === 1) {
+    const points = new Map<string, Set<string | null>>();
+    for (const pool of input.pools) for (const { candidate } of pool.ranked) {
+      const ids = points.get(candidate.retailerCode) ?? new Set();
+      ids.add(candidate.storeId);
+      points.set(candidate.retailerCode, ids);
+    }
+    for (const code of allRetailerCodes) {
+      for (const id of [...(points.get(code) ?? [])].sort()) {
+        results.push(evaluateStrategy('SINGLE_STORE', `всё в сети «${termsFor(code, input.termsByRetailerCode).retailerNameRu}»`,
+          input.pools, (candidate) => candidate.retailerCode === code && candidate.storeId === id, input));
+      }
+    }
+    return results;
+  }
+
   let retailerCodes = allRetailerCodes;
   if (retailerCodes.length > MAX_COMBINATION_RETAILERS) {
     // Оставляем сети, которые хотя бы по одному разу дают самую дешёвую позицию:
@@ -354,30 +372,19 @@ export interface StrategyChoice {
  *  4) меньше сетей и меньше лишних остатков.
  * Штрафы в ₽-единицах: стоимость корзины заведомо меньше штрафа за пропуск.
  */
-const MISSING_POSITION_PENALTY_RUBLES = 1_000_000;
-const STORE_LIMIT_PENALTY_RUBLES = 25_000;
-
 export function chooseStrategy(results: readonly StrategyResult[]): StrategyChoice {
-  const weights = OPTIMIZER_DEFAULTS.weights;
-  const scored = results.map((result) => {
-    const missingCount = result.missingIngredients.length;
-    const missingGrams = result.missingIngredients.reduce((sum, item) => sum + item.shortfallGrams, 0);
-    const coveragePenalty = missingCount > 0 ? MISSING_POSITION_PENALTY_RUBLES * missingCount + missingGrams / 100 : 0;
-    const storeLimitPenalty = result.storeLimitExceeded ? STORE_LIMIT_PENALTY_RUBLES : 0;
-    const storePenalty = weights.storeCount * Math.max(0, result.retailerCodes.length - 1) * 100;
-    const leftoverPenalty = weights.leftoverReuse * (result.leftoverGrams / 1000) * 50;
-    return {
-      result,
-      value:
-        result.totalKopecks / 100 + coveragePenalty + storeLimitPenalty + storePenalty + leftoverPenalty,
-    };
-  });
+  const scored = results.map((result) => ({ result }));
 
   scored.sort((a, b) => {
-    if (a.value !== b.value) return a.value - b.value;
+    const order = Number(a.result.storeLimitExceeded) - Number(b.result.storeLimitExceeded)
+      || a.result.missingIngredients.length - b.result.missingIngredients.length
+      || a.result.totalKopecks - b.result.totalKopecks
+      || a.result.stores.length - b.result.stores.length
+      || a.result.leftoverGrams - b.result.leftoverGrams;
+    if (order) return order;
     const left = `${a.result.name}:${strategySubjectId(a.result)}`;
     const right = `${b.result.name}:${strategySubjectId(b.result)}`;
-    return left < right ? -1 : 1;
+    return left.localeCompare(right);
   });
 
   const chosenEntry = scored[0];

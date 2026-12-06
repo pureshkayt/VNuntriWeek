@@ -47,10 +47,10 @@ export function ShoppingListWorkspace({ initialListId }: { initialListId: string
     <>
       <PageHeader
         title="Список покупок"
-        subtitle="Список создаётся пересчётом корзины. Отметки и количество упаковок отправляются в API; после правок корзина устаревает и требует пересчёта."
+        subtitle="Откройте список в магазине и отмечайте то, что уже в корзине."
       />
 
-      {listsQuery.isPending ? <Spinner text="Загружаем списки (GET /shopping-lists)…" /> : null}
+      {listsQuery.isPending ? <Spinner text="Загружаем списки…" /> : null}
       {listsQuery.error ? <ApiErrorNotice error={listsQuery.error} /> : null}
       {!listsQuery.isPending && !listsQuery.error && lists.length === 0 ? (
         <EmptyState title="Списков покупок пока нет">
@@ -64,8 +64,8 @@ export function ShoppingListWorkspace({ initialListId }: { initialListId: string
         </EmptyState>
       ) : null}
 
-      {lists.length > 0 ? (
-        <Card title="Выбор списка" description="GET /shopping-lists возвращает все списки аккаунта, включая закрытые.">
+      {lists.length > 1 ? (
+        <details className="fold"><summary>Другие списки · {lists.length}</summary>
           <Field label="Список">
             <Select value={selectedId ?? ''} onChange={(event) => setChosenId(event.target.value || null)}>
               {lists.map((list) => (
@@ -79,17 +79,18 @@ export function ShoppingListWorkspace({ initialListId }: { initialListId: string
           {lists.length > 1 ? (
             <p className="text-xs text-slate-500">Всего списков: {lists.length}. Открытых: {lists.filter((list) => !list.closedAt).length}.</p>
           ) : null}
-        </Card>
+        </details>
       ) : null}
 
       {close.error ? <ApiErrorNotice error={close.error} /> : null}
-      {close.data ? <Alert tone="ok">API закрыл список: покупки отмечены как приобретённые, редактирование больше не меняется на стороне сервера.</Alert> : null}
+      {close.data ? <Alert tone="ok">Покупки завершены.</Alert> : null}
 
-      {selectedId && viewQuery.isPending ? <Spinner text="Загружаем список (GET /shopping-lists/:listId)…" /> : null}
+      {selectedId && viewQuery.isPending ? <Spinner text="Загружаем продукты…" /> : null}
       {viewQuery.error ? <ApiErrorNotice error={viewQuery.error} /> : null}
 
       {selectedId && viewQuery.data ? (
         <ShoppingListView
+          key={viewQuery.data.id}
           view={viewQuery.data}
           onClose={() => close.mutate()}
           closing={close.isPending}
@@ -130,7 +131,7 @@ function ShoppingListView({ view, onClose, closing }: { view: ShoppingListViewDt
     <>
       <Card
         title={`Список от ${formatDateRu(view.createdAt)}`}
-        description={`id ${view.id} · позиций ${view.itemCount} · отмечено ${view.checkedCount} · исключено ${view.excludedCount}`}
+         description={`${view.itemCount} позиций · отмечено ${view.checkedCount}`}
         actions={
           view.closedAt ? (
             <Badge tone="neutral">закрыт {formatDateRu(view.closedAt)}</Badge>
@@ -142,9 +143,10 @@ function ShoppingListView({ view, onClose, closing }: { view: ShoppingListViewDt
         }
       >
         <div className="grid gap-3 sm:grid-cols-2">
-          <Stat label="Сумма списка" value={formatRubles(view.totalKopecks)} hint="из ответа API (копейки → рубли)" />
+          <Stat label="Сумма списка" value={formatRubles(view.totalKopecks)} />
           <Stat label="Прогресс" value={`${view.checkedCount} из ${view.itemCount}`} hint={view.excludedCount > 0 ? `исключено позиций: ${view.excludedCount}` : undefined} />
         </div>
+        <progress className="w-full" aria-label="Прогресс покупок" value={view.checkedCount} max={Math.max(1,view.itemCount)}/>
 
         {updateItem.error ? <ApiErrorNotice error={updateItem.error} /> : null}
         {replaceProduct.error ? <ApiErrorNotice error={replaceProduct.error} /> : null}
@@ -152,7 +154,7 @@ function ShoppingListView({ view, onClose, closing }: { view: ShoppingListViewDt
         {staleNote ? (
           <Alert tone="warn" title="Корзина устарела — пересчитайте">
             <p>
-              После правок списка связанная корзина помечена API как устаревшая. Перейдите на страницу{' '}
+              Чтобы обновить расчёт после правок, перейдите на страницу{' '}
               <Link className="font-medium text-teal-800 underline" href="/app/basket">
                 «Корзина»
               </Link>{' '}
@@ -163,7 +165,7 @@ function ShoppingListView({ view, onClose, closing }: { view: ShoppingListViewDt
       </Card>
 
       {view.groups.length === 0 ? (
-        <EmptyState title="В списке нет групп">API вернул список без позиций по сетям.</EmptyState>
+        <EmptyState title="Список пока пуст">В этой закупке нет товаров.</EmptyState>
       ) : (
         view.groups.map((group) => (
           <Card
@@ -180,7 +182,7 @@ function ShoppingListView({ view, onClose, closing }: { view: ShoppingListViewDt
                 <li key={item.id}>
                   <ItemRow
                     item={item}
-                    pending={updateItem.isPending || replaceProduct.isPending}
+                    pending={!!view.closedAt || updateItem.isPending || replaceProduct.isPending}
                     onUpdate={(input) => updateItem.mutate({ itemId: item.id, ...input })}
                     onReplace={(productId) => replaceProduct.mutate({ itemId: item.id, productId })}
                   />
@@ -234,13 +236,13 @@ function ItemRow({
               {item.neededForRecipes.length > 0 ? ` · нужно для: ${item.neededForRecipes.join(', ')}` : ''}
             </span>
             <span className="block text-xs text-slate-500">
-              {item.lineTotalKopecks === null ? 'цена API не вернула' : formatRubles(item.lineTotalKopecks)}
+              {item.lineTotalKopecks === null ? 'цена неизвестна' : formatRubles(item.lineTotalKopecks)}
               {item.productId === null ? ' · товар не привязан к каталогу' : ''}
             </span>
           </span>
         </label>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <details className="text-xs"><summary className="p-2">Изменить</summary><div className="flex flex-wrap items-center gap-2">
           {packages === null ? null : (
             <div className="flex items-center gap-1">
               <Button tone="secondary" disabled={pending || packages <= 0} onClick={() => onUpdate({ quantityPackages: packages - 1 })}>
@@ -258,13 +260,13 @@ function ItemRow({
             </Button>
           )}
           {item.isExcluded ? <Badge tone="danger">исключена</Badge> : null}
-        </div>
+        </div></details>
       </div>
 
       {open ? (
         <div className="mt-3 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
           <TextInput
-            placeholder="Поиск товара в каталоге (GET /catalog/products?q=)"
+            placeholder="Название товара"
             value={term}
             onChange={(event) => setTerm(event.target.value)}
           />

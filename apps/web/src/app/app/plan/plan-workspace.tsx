@@ -62,34 +62,38 @@ export function PlanWorkspace() {
     <>
       <PageHeader
         title="План питания"
-        subtitle="Подбор блюд делает сервер. Мы показываем его ответ как есть: предупреждения, отказы кандидатов и точность КБЖУ."
+        subtitle="Ваше меню по дням. Порции и блюда можно менять."
         actions={
           plan ? (
             <Button
               tone="secondary"
               onClick={() => void invalidatePlanScope()}
             >
-              Обновить план, корзину и список
+              Обновить
             </Button>
           ) : null
         }
       />
 
+      {!meQuery.isPending && !retailersQuery.isPending && <details className="fold" key={plan?.id ?? 'new'} open={!plan}>
+        <summary>{plan ? 'Настроить и пересобрать меню' : 'Параметры меню'}</summary>
       <GenerateCard
         defaults={{
           householdSize: meQuery.data?.preferences?.householdSize ?? null,
           budgetKopecks: meQuery.data?.preferences?.weeklyBudgetKopecks ?? null,
         }}
         retailers={retailers}
+        preferred={meQuery.data?.preferences?.preferredRetailers ?? []}
         retailersLoading={retailersQuery.isPending}
         retailersError={retailersQuery.error}
         pending={generate.isPending}
         error={generateError ?? planQuery.error}
         onSubmit={(input) => void generate.mutate(input)}
         hasPlan={Boolean(plan)}
-      />
+      /></details>}
+      {meQuery.error ? <ApiErrorNotice error={meQuery.error}/> : null}
 
-      {planQuery.isPending ? <Spinner text="Загружаем активный план (GET /plans/current)…" /> : null}
+      {planQuery.isPending ? <Spinner text="Загружаем меню…" /> : null}
       {planQuery.error && !plan ? <ApiErrorNotice error={planQuery.error} /> : null}
       {!plan && !planQuery.isPending && !planQuery.error ? (
         <EmptyState title="Активного плана нет">
@@ -107,6 +111,7 @@ export function PlanWorkspace() {
 function GenerateCard({
   defaults,
   retailers,
+  preferred,
   retailersLoading,
   retailersError,
   pending,
@@ -117,6 +122,7 @@ function GenerateCard({
   defaults: { householdSize: number | null; budgetKopecks: number | null };
   retailers: { code: string; nameRu: string; deliveryAvailable: boolean; deliveryFeeRub: number | null; minOrderRub: number | null }[];
   retailersLoading: boolean;
+  preferred: string[];
   retailersError: unknown;
   pending: boolean;
   error: unknown;
@@ -124,19 +130,17 @@ function GenerateCard({
   hasPlan: boolean;
 }) {
   const [daysCount, setDaysCount] = useState('7');
-  const [householdSize, setHouseholdSize] = useState(String(defaults.householdSize ?? 2));
-  const [budgetRub, setBudgetRub] = useState(defaults.budgetKopecks === null ? '900' : String(Math.round(defaults.budgetKopecks / 100)));
-  const [retailerCodes, setRetailerCodes] = useState<string[]>([]);
-
-  const selected = retailerCodes.length > 0 ? retailerCodes : retailers.map((retailer) => retailer.code);
+  const [householdSize, setHouseholdSize] = useState(String(defaults.householdSize ?? 1));
+  const [budgetRub, setBudgetRub] = useState(String((defaults.budgetKopecks ?? 600000)/100));
+  const [selected, setRetailerCodes] = useState(() => retailers.map(r=>r.code).filter(code=>!preferred.length || preferred.includes(code)));
 
   return (
     <Card
       title={hasPlan ? 'Пересобрать план' : 'Собрать план'}
-      description="POST /plans/generate с новым idempotencyKey: прежний план уходит в историю, активным становится новый."
+      description="Начните с настроек профиля или измените их для этого меню."
       actions={
         <Button
-          disabled={pending || retailersLoading || retailers.length === 0}
+          disabled={pending || retailersLoading || !selected.length || +daysCount<1 || +daysCount>14 || +householdSize<1 || +householdSize>12 || +budgetRub<=0}
           onClick={() => onSubmit({ daysCount: Number(daysCount), householdSize: Number(householdSize), budgetRub, retailerCodes: selected })}
         >
           {pending ? 'Собираем…' : hasPlan ? 'Пересобрать план' : 'Собрать план'}
@@ -151,16 +155,16 @@ function GenerateCard({
         <Field label="Человек в домохозяйстве (1–12)">
           <TextInput type="number" min={1} max={12} value={householdSize} onChange={(event) => setHouseholdSize(event.target.value)} />
         </Field>
-        <Field label="Недельный бюджет, ₽" hint="В API уходит в копейках.">
+        <Field label="Недельный бюджет, ₽">
           <TextInput type="number" min={0} step={50} value={budgetRub} onChange={(event) => setBudgetRub(event.target.value)} />
         </Field>
       </div>
 
       <div>
-        <p className="mb-1 text-sm font-medium">Сети для подбора (минимум одна)</p>
-        {retailersLoading ? <Spinner text="Загружаем сети (GET /retailers)…" /> : null}
+        <p className="mb-1 text-sm font-medium">Какие сети сравнить</p>
+        {retailersLoading ? <Spinner text="Загружаем магазины…" /> : null}
         {retailersError ? null : retailers.length === 0 ? (
-          <Alert tone="warn">API не вернул ни одной сети: без хотя бы одной сети план не собрать.</Alert>
+          <Alert tone="warn">Пока нет доступных сетей. Попробуйте позже.</Alert>
         ) : (
           <div className="flex flex-wrap gap-2">
             {retailers.map((retailer) => {
@@ -174,7 +178,7 @@ function GenerateCard({
                   }`}
                   onClick={() =>
                     setRetailerCodes((current) => {
-                      const base = current.length > 0 ? current : retailers.map((item) => item.code);
+                       const base = current;
                       return base.includes(retailer.code) ? base.filter((code) => code !== retailer.code) : [...base, retailer.code];
                     })
                   }
@@ -189,18 +193,12 @@ function GenerateCard({
             })}
           </div>
         )}
-        {retailerCodes.length === 0 && retailers.length > 0 ? (
-          <p className="mt-1 text-xs text-slate-500">Ничего не выбрано явно — запрос пойдёт по всем сетям, которые вернул API.</p>
+        {selected.length === 0 && retailers.length > 0 ? (
+          <p className="mt-1 text-xs text-slate-500">Выберите хотя бы одну сеть для сравнения.</p>
         ) : null}
       </div>
 
-      <Alert tone="info" title="Что делает сервер">
-        <p>
-          Демо-каталог разрешён как источник цен (allowDemoCatalogFallback: true). Если под ваши ограничения не найдётся ни одного
-          безопасного блюда, API ответит «Не нашлось рецептов под ваши ограничения» — тогда расширьте список оборудования или снимите
-          ограничения в профиле.
-        </p>
-      </Alert>
+      <p className="text-xs text-slate-500">Если используются демонстрационные цены, в результате будет отметка.</p>
 
       {error ? <ApiErrorNotice error={error} /> : null}
     </Card>
@@ -219,6 +217,7 @@ function PlanSummary({
   onActionError: (error: unknown) => void;
 }) {
   const [archiveError, setArchiveError] = useState<unknown>(null);
+  const [dayIndex, setDayIndex] = useState(0);
   const queryClient = useQueryClient();
   const api = getApi();
 
@@ -233,7 +232,8 @@ function PlanSummary({
 
   return (
     <>
-      <Card title={`План на ${plan.daysCount} дн. · ${plan.householdSize} чел.`} description={`id ${plan.id} · версия ${plan.version} · статус ${plan.status} · начало ${formatDateRu(plan.startDate)}`}>
+      <details className="fold"><summary>Сводка и настройки · {plan.daysCount} дн. · {plan.householdSize} чел.</summary>
+      <Card title={`С ${formatDateRu(plan.startDate)}`}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Бюджет" value={formatRubles(plan.budgetKopecks)} hint={plan.usesDemoCatalog ? 'цены демо-каталога' : 'цены не из демо-каталога'} />
           <Stat
@@ -253,12 +253,10 @@ function PlanSummary({
           />
         </div>
 
-        <DemoCatalogNotice usesDemoCatalog={plan.usesDemoCatalog} />
-        <TargetHonesty target={plan.target} />
+        <details className="fold"><summary>Пищевая ценность и точность расчёта</summary><TargetHonesty target={plan.target} />
         <NutritionFidelity nutrition={plan.nutrition} />
-        <OptimalityNotice optimalGuaranteed={plan.optimalGuaranteed} />
-        <WarningsList warnings={plan.safetyNotices} title="Предупреждения безопасности" />
-        <WarningsList warnings={plan.warnings} title="Что предупредил генератор" />
+        <OptimalityNotice optimalGuaranteed={plan.optimalGuaranteed} /></details>
+        {plan.warnings.length>0 && <details className="fold"><summary>Замечания к меню · {plan.warnings.length}</summary><WarningsList warnings={plan.warnings}/></details>}
 
         {actionError ? <ApiErrorNotice error={actionError} /> : null}
 
@@ -269,16 +267,19 @@ function PlanSummary({
           <Link className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium" href="/app/recipes">
             Выбрать блюда
           </Link>
-          <Button tone="danger" disabled={archive.isPending} onClick={() => archive.mutate()}>
+          <Button tone="secondary" disabled={archive.isPending} onClick={() => archive.mutate()}>
             {archive.isPending ? 'Архивируем…' : 'В архив'}
           </Button>
         </div>
         {archiveError ? <ApiErrorNotice error={archiveError} /> : null}
-        {archive.data ? <Alert tone="ok">API подтвердил: план отправлен в архив ({"{"}archived: true{"}"}). Активный план можно собрать заново.</Alert> : null}
-      </Card>
+        {archive.data ? <Alert tone="ok">Меню отправлено в архив.</Alert> : null}
+      </Card></details>
+      <WarningsList warnings={plan.safetyNotices} title="Предупреждения безопасности" />
+      <DemoCatalogNotice usesDemoCatalog={plan.usesDemoCatalog} />
 
-      <Card title={`Дни (${plan.days.length})`} description="Порции меняются здесь; замена блюда требует конкретного рецепта — сервер сам замену не подбирает.">
-        {plan.days.map((day) => (
+      <Card title="Меню по дням" actions={<Link className="quiet-link" href="/app/basket">К закупке →</Link>}>
+        <div className="day-rail" aria-label="Выберите день">{plan.days.map((day,i)=><button type="button" key={day.dayIndex} aria-pressed={i===Math.min(dayIndex,plan.days.length-1)} onClick={()=>setDayIndex(i)}>День {day.dayIndex+1}</button>)}</div>
+        {plan.days.filter((_,i)=>i===Math.min(dayIndex,plan.days.length-1)).map((day) => (
           <div key={day.dayIndex} className="rounded-lg border border-slate-200 p-3">
             <p className="mb-2 text-sm font-semibold">
               День {day.dayIndex + 1} · {formatDateRu(day.date)}
@@ -364,16 +365,14 @@ function MealRow({
     <div className="rounded-lg border border-slate-200 bg-white p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold">
-            {labelOf('mealType', meal.mealType)}: {meal.recipe.titleRu}
-          </p>
+          <div className="flex items-center gap-3"><DishArt category={meal.recipe.category} slug={meal.recipe.slug} size="sm"/><div><p className="eyebrow">{labelOf('mealType',meal.mealType)}</p><p className="font-serif text-xl">{meal.recipe.titleRu}</p></div></div>
           <p className="text-xs text-slate-600">
             {recipeCategoryLabel(meal.recipe.category)} · {meal.recipe.cuisine} · {labelOf('difficulty', meal.recipe.difficulty)} ·{' '}
             готовка {formatMinutes(meal.recipe.cookMinutes)}, подготовка {formatMinutes(meal.recipe.prepMinutes)} · в плане {meal.minutes} мин
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={meal.isManual ? 'info' : 'neutral'}>{meal.isManual ? 'подобрано вручную' : 'подобрано сервером'}</Badge>
+          {meal.isManual && <Badge tone="info">Ваш выбор</Badge>}
           <div className="flex items-center gap-1">
             <Button
               tone="secondary"
@@ -388,10 +387,7 @@ function MealRow({
             </Button>
           </div>
           <Button tone="secondary" onClick={() => setOpen((value) => !value)}>
-            {open ? 'Свернуть' : 'Заменить блюдо'}
-          </Button>
-          <Button tone="danger" disabled={exclude.isPending} onClick={() => exclude.mutate()}>
-            Убрать приём
+            {open ? 'Свернуть' : 'Изменить блюдо'}
           </Button>
         </div>
       </div>
@@ -403,12 +399,13 @@ function MealRow({
 
       {open ? (
         <div className="mt-3 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <Button tone="secondary" disabled={exclude.isPending} onClick={() => exclude.mutate()}>Убрать приём</Button>
           <p className="text-sm font-medium">Доступные замены: только подходящие вам блюда этого приёма пищи</p>
           {alternatives.isPending ? <Spinner text="Подбираем замены…" /> : null}
           {alternatives.error ? <ApiErrorNotice error={alternatives.error} /> : null}
           {alternatives.data && alternatives.data.length === 0 ? (
             <Alert tone="warn">
-              Под ваши ограничения нет блюд для замены этого приёма пищи: ослабьте ограничения или обновите профиль.
+              Пока нет подходящей замены для этого приёма пищи.
             </Alert>
           ) : null}
           {alternatives.data && alternatives.data.length > 0 ? (
@@ -439,8 +436,8 @@ function MealRow({
           {replace.error ? <ApiErrorNotice error={replace.error} /> : null}
 
           <div>
-            <p className="mb-1 text-sm font-medium">Ингредиенты блюда и замена</p>
-            {recipeCard.isPending ? <Spinner text="Читаем карточку блюда (GET /recipes/:slug)…" /> : null}
+             <p className="mb-1 text-sm font-medium">Ингредиенты блюда и замена</p>
+             {recipeCard.isPending ? <Spinner text="Открываем рецепт…" /> : null}
             {recipeCard.error ? <ApiErrorNotice error={recipeCard.error} /> : null}
             {recipeCard.data ? (
               <ul className="space-y-2">
@@ -458,7 +455,7 @@ function MealRow({
                     {substituteFor === ingredient.id ? (
                       <div className="mt-2 space-y-2">
                         <TextInput
-                          placeholder="Поиск ингредиента (GET /reference/ingredients?q=)"
+                           placeholder="Название ингредиента"
                           value={ingredientSearch}
                           onChange={(event) => setIngredientSearch(event.target.value)}
                         />
@@ -485,7 +482,7 @@ function MealRow({
                           </div>
                         ) : null}
                         {substitute.error ? <ApiErrorNotice error={substitute.error} /> : null}
-                        {substitute.data ? <Alert tone="ok">API записал замену: {substitute.data.nameRu}.</Alert> : null}
+                         {substitute.data ? <Alert tone="ok">Замена сохранена: {substitute.data.nameRu}.</Alert> : null}
                       </div>
                     ) : null}
                   </li>
@@ -508,8 +505,8 @@ function RejectedCandidates({ plan }: { plan: PlanViewDto }) {
 
   return (
     <Card
-      title="Как выбирал сервер"
-      description="Отказые кандидаты и журнал решений — sample из ответа API, не полный список."
+      title="Почему выбраны эти блюда"
+      description="Примеры решений с учётом ваших настроек."
       actions={
         <Button tone="secondary" onClick={() => setOpen((value) => !value)}>
           {open ? 'Свернуть' : 'Показать детали'}
@@ -523,7 +520,7 @@ function RejectedCandidates({ plan }: { plan: PlanViewDto }) {
             <ul className="list-disc pl-5 text-sm text-slate-700">
               {log.map((entry) => (
                 <li key={`${entry.subjectType}-${entry.subjectId}-${entry.code}`}>
-                  <span className="font-mono text-xs">{entry.code}</span>: {entry.messageRu}
+                  {entry.messageRu}
                 </li>
               ))}
             </ul>
@@ -534,7 +531,7 @@ function RejectedCandidates({ plan }: { plan: PlanViewDto }) {
               <ul className="mt-2 list-disc pl-5">
                 {rejected.map((entry) => (
                   <li key={`${entry.slot}-${entry.dayIndex}-${entry.recipeId}`}>
-                    день {entry.dayIndex + 1}, {entry.slot}: {entry.reason} (recipeId {entry.recipeId})
+                    День {entry.dayIndex + 1}, {labelOf('mealType',entry.slot)}: {entry.reason}
                   </li>
                 ))}
               </ul>

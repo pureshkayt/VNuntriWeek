@@ -38,7 +38,7 @@ export default async function OnboardingPage() {
     <main className="mx-auto max-w-3xl px-4 py-8">
       <PageHeader
         title="Настройка NutriWeek"
-        subtitle="Шесть шагов: профиль, цели, ограничения, домохозяйство, бюджет и магазины. Каждый шаг сохраняется в API сразу, в браузере ничего не остаётся."
+        subtitle="Расскажите о себе, а затем выберите продукты и магазины. К сохранённому шагу можно вернуться."
       />
       <OnboardingWizard initialSnapshot={snapshot} />
     </main>

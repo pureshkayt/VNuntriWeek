@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { type BasketItemDto, type BasketStoreDto, type BasketViewDto } from '@nutriweek/api-client';
@@ -20,6 +21,7 @@ import { formatDateTimeRu, formatGrams, formatRubles } from '../../../lib/format
 export function BasketWorkspace() {
   const queryClient = useQueryClient();
   const api = getApi();
+  const [single, setSingle] = useState(true);
 
   const planQuery = useQuery({
     queryKey: queryKeys.plans.current,
@@ -38,6 +40,7 @@ export function BasketWorkspace() {
     mutationFn: () =>
       api.baskets.recalc({
         mealPlanId: plan?.id ?? '',
+        ...(single ? {maxStoreCount:1} : {}),
         idempotencyKey: `web-basket-${Date.now()}`,
       }),
     onSuccess: (basket) => {
@@ -51,17 +54,19 @@ export function BasketWorkspace() {
     <>
       <PageHeader
         title="Корзина"
-        subtitle="Последний пересчёт корзины активного плана. Суммы — ответ API в рублях и копейках; если данных нет, API так и отвечает."
+        subtitle="Сравним не отдельные ценники, а стоимость закупки для вашего меню."
         actions={
           plan ? (
+            <><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={single} onChange={e=>setSingle(e.target.checked)}/> Один магазин</label>
             <Button disabled={recalc.isPending} onClick={() => recalc.mutate()}>
               {recalc.isPending ? 'Пересчитываем…' : 'Пересчитать корзину'}
-            </Button>
+            </Button></>
           ) : null
         }
       />
 
-      {planQuery.isPending ? <Spinner text="Загружаем активный план (GET /plans/current)…" /> : null}
+      {!single && <p className="text-sm text-slate-600">Используются настройки из <Link className="underline" href="/app/profile#budget">профиля</Link>. Разделение покупки возможно, если там разрешены несколько сетей.</p>}
+      {planQuery.isPending ? <Spinner text="Загружаем меню…" /> : null}
       {planQuery.error ? <ApiErrorNotice error={planQuery.error} /> : null}
       {!plan && !planQuery.isPending && !planQuery.error ? (
         <EmptyState title="Активного плана нет">
@@ -78,17 +83,16 @@ export function BasketWorkspace() {
       {recalc.error ? <ApiErrorNotice error={recalc.error} /> : null}
       {recalc.data ? (
         <Alert tone="ok">
-          API пересчитал корзину: итог {formatRubles(recalc.data.totalKopecks)}, статус {recalc.data.status}. Список покупок
-          обновлён вместе с корзиной.
+          Список покупок обновлён. Итог по найденным товарам: {formatRubles(recalc.data.totalKopecks)}.
         </Alert>
       ) : null}
 
-      {plan && basketQuery.isPending ? <Spinner text="Загружаем корзину (GET /baskets/latest/…)…" /> : null}
+      {plan && basketQuery.isPending ? <Spinner text="Загружаем корзину…" /> : null}
       {basketQuery.error ? <ApiErrorNotice error={basketQuery.error} /> : null}
 
       {plan && !basketQuery.isPending && !basketQuery.error && !basketQuery.data ? (
         <EmptyState title="Для этого плана корзины ещё нет">
-          <p>Нажмите «Пересчитать корзину»: POST /baskets/recalc создаст первый расчёт по текущему рациону.</p>
+          <p>Нажмите «Пересчитать корзину», чтобы сравнить доступные предложения.</p>
         </EmptyState>
       ) : null}
 
@@ -129,19 +133,17 @@ function BasketView({ basket }: { basket: BasketViewDto }) {
 
   return (
     <>
-      <Card title="Итог расчёта" description={`Рассчитано ${formatDateTimeRu(basket.computedAt)} · корзина id ${basket.id}`}>
-        <Alert tone={status.tone} title={`Статус: ${status.label} (${basket.status})`}>
-          <p>{status.hint}</p>
-        </Alert>
+      <Card title={basket.stores.length===1 ? `Закупка · ${basket.stores[0]?.retailerNameRu}` : 'Итог закупки'} description={`Рассчитано ${formatDateTimeRu(basket.computedAt)}`}>
+        <Badge tone={status.tone}>{status.label}</Badge>
 
         <DemoCatalogNotice usesDemoCatalog={basket.usesDemoCatalog} />
-        <PriceFreshness basket={basket} />
-        <WarningsList warnings={basket.warnings} />
+        <details className="fold"><summary>Цены, место покупки и условия расчёта</summary><PriceFreshness basket={basket} />
+        <WarningsList warnings={basket.warnings} /></details>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Товары" value={formatRubles(basket.productsKopecks)} hint={`${basket.items.length} позиций`} />
           <Stat label="Доставка" value={formatRubles(basket.deliveryKopecks)} hint="сумма по всем сетям" />
-          <Stat label="Всего" value={formatRubles(basket.totalKopecks)} hint={`нижняя граница оценки: ${formatRubles(basket.lowerBoundKopecks)}`} />
+          <Stat label={basket.unmetDemands.length?'Найденная часть':'Итого'} value={formatRubles(basket.totalKopecks)} hint="включая добор до минимума заказа, если он нужен" />
           <Stat
             label="Бюджет плана"
             value={formatRubles(basket.budgetKopecks)}
@@ -150,8 +152,8 @@ function BasketView({ basket }: { basket: BasketViewDto }) {
         </div>
 
         {basket.unmetDemands.length > 0 ? (
-          <Alert tone="warn" title={`Не покрыт спрос по ${basket.unmetDemands.length} ингредиентам`}>
-            <p>Таких товаров нет в ценах доступных сетей. Сервер не подставляет выдуманную цену:</p>
+          <Alert tone="warn" title={`Не вошло в корзину: ${basket.unmetDemands.length}`}>
+            <p>В выбранном варианте для этих ингредиентов не нашлось подходящих товаров. Их стоимость не входит в итог:</p>
             <ul className="list-disc pl-5 text-slate-700">
               {basket.unmetDemands.map((demand) => (
                 <li key={demand.ingredientNameRu}>
@@ -173,15 +175,15 @@ function BasketView({ basket }: { basket: BasketViewDto }) {
 
       <StoresBreakdown stores={basket.stores} />
       <ItemsList items={basket.items} />
-      <Remediations remediations={basket.remediations} />
+      {basket.remediations.length>0 && <Remediations remediations={basket.remediations} />}
     </>
   );
 }
 
 function StoresBreakdown({ stores }: { stores: BasketStoreDto[] }) {
   return (
-    <Card title={`Разбивка по сетям (${stores.length})`} description="Товары, доставка и минимальная сумма заказа по каждой сети из ответа API.">
-      {stores.length === 0 ? <p className="text-sm text-slate-600">API не вернул ни одной сети в этой корзине.</p> : null}
+    <details className="fold"><summary>Условия магазинов · {stores.length}</summary>
+      {stores.length === 0 ? <p className="text-sm text-slate-600">В этой корзине нет товаров из каталога.</p> : null}
       <ul className="space-y-2">
         {stores.map((store) => (
           <li key={store.retailerCode ?? store.retailerNameRu} className="rounded-lg border border-slate-200 p-3 text-sm">
@@ -192,20 +194,20 @@ function StoresBreakdown({ stores }: { stores: BasketStoreDto[] }) {
             <p className="mt-1 text-xs text-slate-600">
               позиций: {store.itemCount} · доставка {formatRubles(store.deliveryKopecks)}
               {store.minOrderKopecks === null
-                ? ' · минимум заказа API не задал'
+                 ? ' · минимум заказа не указан'
                 : ` · минимум ${formatRubles(store.minOrderKopecks)} — ${store.minOrderMet ? 'выполнен' : 'НЕ выполнен'}`}
             </p>
           </li>
         ))}
       </ul>
-    </Card>
+    </details>
   );
 }
 
 function ItemsList({ items }: { items: BasketItemDto[] }) {
   return (
-    <Card title={`Позиции корзины (${items.length})`} description="Цены за упаковку и сумма позиции — из ответа API; устаревшие цены помечены.">
-      {items.length === 0 ? <p className="text-sm text-slate-600">В корзине нет позиций: API не вернул ни одного товара.</p> : null}
+    <Card title={`Продукты · ${items.length}`}>
+      {items.length === 0 ? <p className="text-sm text-slate-600">Не найдено товаров для покупки.</p> : null}
       <ul className="space-y-2">
         {items.map((item) => (
           <li key={item.id} className="rounded-lg border border-slate-200 p-3 text-sm">
@@ -224,7 +226,7 @@ function ItemsList({ items }: { items: BasketItemDto[] }) {
               <div className="text-right">
                 <p className="font-semibold">{formatRubles(item.lineTotalKopecks)}</p>
                 <p className="text-xs text-slate-600">
-                  {item.packages} × {formatRubles(item.unitPriceKopecks)}
+                   {item.packages} упак. · по {formatRubles(item.lineTotalKopecks / item.packages)}
                 </p>
               </div>
             </div>
@@ -235,11 +237,11 @@ function ItemsList({ items }: { items: BasketItemDto[] }) {
               {item.priceFetchedAt ? <span className="text-xs text-slate-500">цена получена {formatDateTimeRu(item.priceFetchedAt)}</span> : null}
             </div>
             {item.reasons.length > 0 ? (
-              <ul className="mt-2 list-disc pl-5 text-xs text-slate-700">
+              <details className="mt-2 text-xs"><summary>Почему этот товар</summary><ul className="mt-2 list-disc pl-5 text-xs text-slate-700">
                 {item.reasons.map((reason) => (
                   <li key={`${item.id}-${reason.code}`}>{reason.messageRu}</li>
                 ))}
-              </ul>
+              </ul></details>
             ) : null}
             {item.alternatives.length > 0 ? (
               <details className="mt-2 text-xs text-slate-700">
@@ -276,8 +278,7 @@ function Remediations({ remediations }: { remediations: BasketViewDto['remediati
             <li key={`${remediation.subjectType}-${remediation.subjectId}-${index}`} className="rounded-lg border border-slate-200 p-3 text-sm">
               <p className="font-medium">{remediation.messageRu}</p>
               <p className="mt-0.5 text-xs text-slate-600">
-                тип: {remediation.kind}
-                {remediation.savingKopecks > 0 ? ` · экономия до ${formatRubles(remediation.savingKopecks)}` : ''}
+                 {remediation.savingKopecks > 0 ? `Экономия до ${formatRubles(remediation.savingKopecks)}` : ''}
               </p>
             </li>
           ))}

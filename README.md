@@ -89,3 +89,6 @@ RELEASE_CHECKLIST.md, BUILD_STATUS.md   документация в корне �
 - Telegram-бот не поднят: нужны `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `INTERNAL_API_TOKEN`.
 - Пищевая ценность ингредиентов не сверена с верифицированными базами (USDA, таблицы ГКУ): 95 значений `EXACT` из этикеток, остальные `ESTIMATED`.
 - Redis не подключён: кэш — in-memory в процессе API.
+# Обновление интерфейса и библиотеки
+
+Как устроены загрузка рецептов, источники БЖУ и выбор магазина: [FOOD_DATA.md](FOOD_DATA.md).

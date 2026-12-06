@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { kopecksToRubles, rublesToKopecks } from '@nutriweek/shared';
 
 import { NumberField, SwitchField } from '../../components/forms';
@@ -26,7 +26,8 @@ export function BudgetStep({ data, saved, goBack }: StepProps) {
   const [retailerCodes, setRetailerCodes] = useState<string[]>(preferences?.preferredRetailers ?? []);
   const [storeIds, setStoreIds] = useState<string[]>(preferences?.selectedStoreIds ?? []);
   const [storeQuery, setStoreQuery] = useState('');
-  const [allowMultiStore, setAllowMultiStore] = useState(preferences?.allowMultiStore ?? true);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [allowMultiStore, setAllowMultiStore] = useState(preferences?.allowMultiStore ?? false);
   const [includeDelivery, setIncludeDelivery] = useState(preferences?.includeDeliveryInBudget ?? true);
 
   const stores = useQuery({
@@ -35,11 +36,12 @@ export function BudgetStep({ data, saved, goBack }: StepProps) {
     enabled: city.trim().length >= 2,
   });
 
-  const filteredStores = (stores.data?.stores ?? []).filter((store) => {
+  const filteredStores = useMemo(() => (stores.data?.stores ?? []).filter((store) => {
+    if (!retailerCodes.includes(store.retailerCode)) return false;
     const needle = storeQuery.trim().toLowerCase();
     if (!needle) return true;
     return [store.nameRu, store.address ?? '', store.city, store.retailerNameRu].join(' ').toLowerCase().includes(needle);
-  });
+  }), [stores.data, retailerCodes, storeQuery]);
 
   const mutation = useMutation({
     mutationFn: () =>
@@ -48,11 +50,11 @@ export function BudgetStep({ data, saved, goBack }: StepProps) {
         budgetPerPerson,
         retailerCodes,
         city: city.trim(),
-        storeIds,
+        storeIds: storeIds.filter(id=>stores.data?.stores.some(s=>s.id===id && retailerCodes.includes(s.retailerCode))),
         allowMultiStore,
         includeDeliveryInBudget: includeDelivery,
         preferredRetailers: retailerCodes,
-        pantryItems: [],
+        pantryItems: data.snapshot.pantry.map(i=>({ingredientId:i.ingredientId,quantityGrams:i.quantityGrams,...(i.expiryDate?{expiryDate:i.expiryDate}:{})})),
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.me });
@@ -61,11 +63,11 @@ export function BudgetStep({ data, saved, goBack }: StepProps) {
     },
   });
 
-  if (mutation.error) return <ApiErrorNotice error={mutation.error} />;
 
   return (
     <Card title="Бюджет и магазины" description="Бюджет на неделю — на весь план, не на день. Город и магазины влияют на подбор цен.">
       <DemoCatalogNotice usesDemoCatalog={!data.retailers.some((retailer) => retailer.adapterConfigured)} />
+      {mutation.error && <ApiErrorNotice error={mutation.error}/>}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <NumberField
@@ -78,7 +80,7 @@ export function BudgetStep({ data, saved, goBack }: StepProps) {
           hint={`Сейчас установлен бюджет ${formatRubles(budgetRublesDefault)}. Можно менять на свой.`}
         />
         <Field label="Город для поиска магазинов" hint="Начните печатать — появятся подсказки городов.">
-          <CityCombobox value={city} onChange={setCity} />
+          <CityCombobox value={city} onChange={value=>{setCity(value);setStoreIds([]);setMapOpen(false);}} />
         </Field>
       </div>
 
@@ -125,14 +127,15 @@ export function BudgetStep({ data, saved, goBack }: StepProps) {
         ) : null}
         {stores.data ? (
           <>
-            <StoreMapPicker
+            {process.env.NEXT_PUBLIC_YANDEX_JS_API_KEY && filteredStores.some(s=>s.address) && <Button tone="secondary" onClick={()=>setMapOpen(!mapOpen)}>{mapOpen?'Скрыть карту':'Выбрать на карте'}</Button>}
+            {mapOpen && <StoreMapPicker
               stores={filteredStores}
               city={city}
               selectedIds={storeIds}
               onToggle={(id) =>
                 setStoreIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]))
               }
-            />
+            />}
             <TextInput
               placeholder="Поиск магазина по названию или адресу…"
               value={storeQuery}
@@ -164,7 +167,7 @@ export function BudgetStep({ data, saved, goBack }: StepProps) {
       </fieldset>
 
       <div className="space-y-2">
-        <SwitchField label="Разрешить несколько сетей в одной корзине" checked={allowMultiStore} onChange={setAllowMultiStore} />
+        <SwitchField label="Разделить покупку между сетями" hint="Обычно сравниваем весь список в одном магазине. Включите, если готовы зайти в несколько." checked={allowMultiStore} onChange={setAllowMultiStore} />
         <SwitchField
           label="Стоимость доставки входит в бюджет"
           checked={includeDelivery}

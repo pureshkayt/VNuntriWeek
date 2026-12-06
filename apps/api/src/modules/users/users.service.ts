@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   PRIVACY,
+  RESTRICTION_KINDS,
   type BudgetRetailerInput,
   type OnboardingProfileInput,
   type OrganizationInput,
@@ -392,7 +393,7 @@ export class UsersService {
             OR: [
               { code: { in: input.restrictionCodes } },
               { code: { in: input.restrictionCodes.map((code) => code.toLowerCase()) } },
-              { kind: { in: input.restrictionCodes as never[] } },
+              { kind: { in: RESTRICTION_KINDS.filter(kind => input.restrictionCodes.includes(kind)) } },
             ],
           },
         })

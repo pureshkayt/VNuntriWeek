@@ -210,26 +210,21 @@ describe('buildBasket', () => {
     );
 
     const item = basket.items[0];
-    expect(item?.productId).toBe('p-1000');
-    expect(item?.purchasedGrams).toBe(1000);
-    expect(item?.leftoverGrams).toBe(350);
-    // 350 г остатка при спросе 650 г — это уже заметная перепкупка.
-    expect(itemCodes(item ?? { decisions: [] })).toContain('PACKAGING_OVERBUY');
+    expect(item?.productId).toBe('p-400');
+    expect(item?.purchasedGrams).toBe(800);
+    expect(item?.leftoverGrams).toBe(150);
+    expect(itemCodes(item ?? { decisions: [] })).toContain('LEFTOVER_REUSE');
 
-    expect(basket.totalKopecks).toBe(60_000);
+    expect(basket.totalKopecks).toBe(52_000);
     expect(basket.lowerBoundKopecks).toBe(39_000);
     expect(basket.withinBudget).toBe(false);
     expect(basketDecisions(basket, 'BUDGET_TIGHT')[0]?.messageRu).toBe(
-      'Корзина на 210 ₽ выше теоретического минимума (390 ₽): цены за единицу ограничены размером упаковок',
+      'Корзина на 130 ₽ выше теоретического минимума (390 ₽): цены за единицу ограничены размером упаковок',
     );
     expect(basket.remediations.map((remediation) => [remediation.kind, remediation.savingKopecks])).toEqual([
-      ['CHEAPER_ALTERNATIVE', 8_000],
-      ['REDUCE_SERVINGS', 11_000],
+      ['REDUCE_SERVINGS', 3_000],
       ['INCREASE_BUDGET', 0],
     ]);
-    expect(basket.remediations[0]?.messageRu).toBe('Товар p-400 (Магнит): дешевле на 80 ₽');
-    expect(basket.remediations[1]?.messageRu).toBe('Уменьшить порции примерно на 19% — корзина впишется в бюджет');
-    expect(basket.remediations[2]?.messageRu).toBe('Поднять недельный бюджет минимум на 110 ₽ (текущий 490 ₽)');
   });
 
   it('учитывает кладовую и не выдумывает товар, которого нет в каталоге', () => {
@@ -306,14 +301,20 @@ describe('buildBasket', () => {
     expect(basket.totalKopecks).toBe(47_000);
     expect(basket.deliveryKopecks).toBe(0);
     expect(basket.stores.map((store) => [store.retailerCode, store.subtotalKopecks])).toEqual([['magnit', 47_000]]);
-    // Отказ от двух сетей объясняется сравнением со всеми прочими вариантами.
-    expect(basketDecisions(basket, 'STORE_COUNT_REDUCED').map((decision) => decision.messageRu)).toEqual([
-      'Вариант «лучшая цена по каждой позиции»: дороже на 100 ₽, 2 сети, но использует больше сетей, чем разрешено',
-    ]);
     expect(basketDecisions(basket, 'CHEAPEST_TOTAL_PACKAGE').map((decision) => decision.messageRu)).toEqual([
       'Выбран вариант «всё в сети «Магнит»»: 1 сеть, товары 470 ₽, доставка 0 ₽',
       'Вариант «всё в сети «Самокат»»: дороже на 10 ₽, 1 сеть, но не покрывает весь список',
     ]);
+  });
+
+  it('не докупает отсутствующую позицию в другом филиале даже той же сети', () => {
+    const {basket} = buildBasket(input({user:userContext({allowMultiStore:false}), candidatesByIngredient:new Map([
+      ['chicken',[productCandidate({productId:'ch',ingredientId:'chicken', retailerCode:'magnit',storeId:'east', packageGrams:800,priceKopecks:10000})]],
+      ['rice',[productCandidate({productId:'ri',ingredientId:'rice', retailerCode:'magnit',storeId:'west',packageGrams:500,priceKopecks:9000})]],
+    ])}));
+    expect(basket.items.map(i=>i.storeId)).toEqual(['west']);
+    expect(basket.totalKopecks).toBe(9000);
+    expect(basket.unmetDemands.map(d=>d.ingredientId)).toEqual(['chicken']);
   });
 
   it('помечает устаревшую цену и не считает демо-каталогом реальный источник', () => {

@@ -31,6 +31,7 @@ export async function registerThroughUi(page: Page, email: string): Promise<void
   await page.locator('input[name="displayName"]').fill('Ева E2E');
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(TEST_PASSWORD);
+  await page.locator('input[name="passwordConfirm"]').fill(TEST_PASSWORD);
   await page.locator('input[type="checkbox"]').check();
   await page.getByRole('button', { name: 'Создать аккаунт' }).click();
   await expect(page).toHaveURL(/\/onboarding/, { timeout: 60_000 });

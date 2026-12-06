@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import medline from './medline-facts.json' with { type: 'json' };
 import { computeRecipeNutrition, filterRecipes } from '@nutriweek/domain';
 import type { IngredientView, Lookups, RecipeIngredientView, RecipeView, UnitView, UserContext } from '@nutriweek/domain';
 import type { RecipeSearchInput } from '@nutriweek/shared';
@@ -161,6 +162,7 @@ export class RecipesService {
       nutritionPerServing: nutrition.perServing,
       nutritionExact: nutrition.exact,
       unknownShare: nutrition.unknownShare,
+      original: medline.find(fact => recipe.slug === `foodhero-${fact.slug}`) ?? null,
       ingredients: this.toIngredientDtos(recipe.ingredients, ingredientsById, unitsById),
       steps: recipe.steps.map((step) => ({ position: step.position, textRu: step.textRu, minutes: step.minutes })),
       equipmentCodes: recipe.equipmentCodes,
@@ -396,6 +398,7 @@ export class RecipesService {
       id: row.id,
       ingredientId: row.ingredientId,
       nameRu: ingredientsById.get(row.ingredientId)?.nameRu ?? '—',
+      nutritionSource: ingredientsById.get(row.ingredientId)?.nutrition?.sourceName ?? null,
       quantity: row.quantity,
       unit: unitsById.get(row.unitId)?.nameRu ?? '—',
       isOptional: row.isOptional,

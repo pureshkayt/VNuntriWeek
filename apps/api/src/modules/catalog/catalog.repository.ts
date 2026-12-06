@@ -238,6 +238,7 @@ export class CatalogRepository {
     ingredientIds: readonly string[],
     retailerCodes: readonly string[],
     storeIds: readonly string[] = [],
+    city: string | null = null,
   ): Promise<{ candidates: Map<string, ProductCandidate[]>; unpricedIngredients: string[] }> {
     const links = await this.db.ingredientProductLink.findMany({
       where: {
@@ -245,7 +246,11 @@ export class CatalogRepository {
         product: {
           isActive: true,
           retailer: { isActive: true, code: { in: [...retailerCodes] } },
-          ...(storeIds.length > 0 ? { OR: [{ storeId: null }, { storeId: { in: [...storeIds] } }] } : {}),
+          OR: [{ storeId: null }, { store: {
+            isActive: true,
+            ...(city ? { city: { equals: city, mode: 'insensitive' } } : {}),
+            ...(storeIds.length ? { id: { in: [...storeIds] } } : {}),
+          } }],
         },
       },
       include: {
@@ -316,7 +321,7 @@ export class CatalogRepository {
       );
     }
 
-    return { candidates, unpricedIngredients: [...unpriced].sort() };
+    return { candidates, unpricedIngredients: [...unpriced].filter(id => !candidates.has(id)).sort() };
   }
 
   /** Поиск товара по названию/бренду/штрихкоду — для справочника и ручной замены. */

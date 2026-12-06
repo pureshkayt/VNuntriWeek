@@ -148,7 +148,7 @@ describe('КБЖУ блюда', () => {
     expect(nutrition.unknownShare).toBe(0.2);
   });
 
-  it('при полных данных значение помечается точным', () => {
+  it('при полных, но оценочных данных значения остаются приблизительными', () => {
     const recipeFull = recipeView('r-porridge-full', {
       titleRu: 'Овсяная каша (полные данные)',
       category: 'BREAKFAST',
@@ -162,7 +162,7 @@ describe('КБЖУ блюда', () => {
     const nutrition = computeRecipeNutrition({ recipe: recipeFull, servings: 4, lookups: lookupsFull });
     expect(nutrition.total).toEqual({ kcal: 2088, proteinG: 78, fatG: 49, carbsG: 347 });
     expect(nutrition.perServing).toEqual({ kcal: 522, proteinG: 20, fatG: 12, carbsG: 87 });
-    expect(nutrition.exact).toBe(true);
+    expect(nutrition.exact).toBe(false);
     expect(nutrition.unknownShare).toBe(0);
     expect(servingKcal(nutrition)).toBe(522);
   });

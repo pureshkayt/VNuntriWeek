@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 390">
+  <defs>
+    <pattern id="grid" width="27" height="27" patternUnits="userSpaceOnUse"><path d="M27 0H0V27" fill="none" stroke="#fff9cd" opacity=".18"/></pattern>
+    <pattern id="seed" width="19" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)"><path d="M4 5l3 2" stroke="#8f341d" stroke-width="2.5" stroke-linecap="round"/></pattern>
+    <g id="leaf"><path d="M0 0C-31-45-5-87 48-104 53-50 37-14 0 0Z" fill="#adce75"/><path d="m0 0 36-83m-25 55-15-22m21 9 23-10m-15-10-9-17" stroke="#486337" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  </defs>
+  <rect width="520" height="390" rx="24" fill="#365740"/><rect width="520" height="390" rx="24" fill="url(#grid)"/>
+  <g transform="translate(263 201) rotate(-17)">
+    <ellipse rx="159" ry="157" cx="4" cy="8" fill="#213f30" opacity=".7"/>
+    <circle r="157" fill="#ecddb6"/><circle r="149" fill="#faf2d8" stroke="#c7b994" stroke-width="2"/>
+    <circle r="130" fill="#e1dfb6" stroke="#c9bb93" stroke-width="2"/>
+    <g transform="translate(-10 -2)"><use href="#leaf" transform="rotate(-56) scale(.93)"/><use href="#leaf" transform="rotate(-25) scale(1.05)"/><use href="#leaf" transform="rotate(10)"/><use href="#leaf" transform="rotate(46) scale(.84)"/></g>
+    <g transform="translate(47 39) rotate(-28)">
+      <path d="M-61-25C-37-64 4-71 41-43c37 28 24 86-25 101-48 14-99-9-77-83Z" fill="#64804b"/>
+      <path d="M-56-25c22-32 58-43 92-17 32 27 17 77-24 90-44 13-84-8-68-73Z" fill="#c6d887"/>
+      <ellipse cx="9" cy="8" rx="28" ry="34" fill="#ad6043"/><path d="M-8 7c1-13 9-22 20-22" fill="none" stroke="#cc8460" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(-56 40) rotate(15)">
+      <path d="M-49-25C-25-57-4-42 5-43c24-13 54 7 52 38-1 35-30 65-61 61-39-5-70-48-45-81Z" fill="#e5714b"/>
+      <path d="M-49-25C-25-57-4-42 5-43c24-13 54 7 52 38-1 35-30 65-61 61-39-5-70-48-45-81Z" fill="url(#seed)" opacity=".55"/>
+      <path d="m0-31 16-23-3 21 21-4-18 12 10 12L4-20l-17 10 5-17-23-3 22-7-8-16Z" fill="#3e643e"/>
+    </g>
+  </g>
+  <g fill="#e8e4a5"><path d="m61 77 3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/><path d="m451 287 3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/></g>
+</svg>

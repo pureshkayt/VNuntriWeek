@@ -163,7 +163,7 @@ export const restrictionsSchema = z.object({
     .array(z.object({ allergenId: idSchema, severity: z.enum(['MILD', 'MODERATE', 'SEVERE']) }))
     .max(40)
     .default([]),
-  restrictionCodes: z.array(z.enum(RESTRICTION_KINDS)).max(RESTRICTION_KINDS.length).default([]),
+  restrictionCodes: z.array(z.union([z.enum(RESTRICTION_KINDS), z.string().regex(/^[a-z][a-z0-9_]{1,63}$/)])).max(40).default([]),
   /** Явно указанные исключения продуктов пользователя (не из справочника). */
   personalExclusions: z.array(z.string().min(2).max(120)).max(60).default([]),
 });
@@ -191,7 +191,7 @@ export const budgetRetailerSchema = z.object({
   retailerCodes: z.array(z.string().min(2).max(40)).min(1, 'Выберите хотя бы один магазин').max(10),
   city: z.string().min(2).max(80),
   storeIds: z.array(idSchema).max(20).default([]),
-  allowMultiStore: z.boolean().default(true),
+  allowMultiStore: z.boolean().default(false),
   includeDeliveryInBudget: z.boolean().default(true),
   preferredRetailers: z.array(z.string().min(2).max(40)).max(10).default([]),
   pantryItems: z

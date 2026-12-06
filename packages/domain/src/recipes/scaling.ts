@@ -155,6 +155,7 @@ export function computeRecipeNutrition(input: RecipeNutritionInput): RecipeNutri
     }
 
     const factor = line.grams / perBase;
+    if (nutrition.confidence !== 'EXACT' || line.approximateUnit) allExact = false;
     kcal += nutrition.kcal * factor;
     proteinG += nutrition.proteinG * factor;
     fatG += nutrition.fatG * factor;

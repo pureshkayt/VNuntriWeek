@@ -74,6 +74,7 @@ export class ReferenceController {
    * а источник указан в ответе.
    */
   @Get('geo/suggest')
+  @RateLimit({max:60,windowMs:60_000})
   @ApiOperation({ summary: 'Подсказки населённых пунктов (геокодер или города каталога магазинов)' })
   async geoSuggest(
     @Query('q') q: string | undefined,
@@ -85,17 +86,20 @@ export class ReferenceController {
     let suggestions: string[] = [];
     let fromGeocoder = false;
     if (key) {
-      const url = new URL('https://suggest-maps.yandex.ru/v1/suggest');
+      const url = new URL('https://geocode-maps.yandex.ru/1.x/');
       url.searchParams.set('apikey', key);
-      url.searchParams.set('text', text);
-      url.searchParams.set('types', 'locality');
+      url.searchParams.set('geocode', text.slice(0,120));
+      url.searchParams.set('format', 'json');
+      url.searchParams.set('kind', 'locality');
       url.searchParams.set('lang', 'ru_RU');
       url.searchParams.set('results', '8');
       try {
         const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
         if (response.ok) {
-          const body = (await response.json()) as { results?: { text: string }[] };
-          suggestions = (body.results ?? []).map((item) => item.text).filter(Boolean);
+          const body = (await response.json()) as {response?:{GeoObjectCollection?:{featureMember?:{GeoObject?:{name?:string;metaDataProperty?:{GeocoderMetaData?:{kind?:string}}}}[]}}};
+          suggestions = [...new Set((body.response?.GeoObjectCollection?.featureMember ?? [])
+            .filter(m=>m.GeoObject?.metaDataProperty?.GeocoderMetaData?.kind==='locality')
+            .flatMap(m=>m.GeoObject?.name ? [m.GeoObject.name] : []))];
           fromGeocoder = suggestions.length > 0;
         }
       } catch {

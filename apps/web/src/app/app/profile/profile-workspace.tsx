@@ -49,7 +49,7 @@ export function ProfileWorkspace() {
         subtitle="Аккаунт и настройки питания. Правки сразу меняют следующий расчёт норм и подбор блюд."
       />
 
-      {meQuery.isPending ? <Spinner text="Загружаем профиль (GET /users/me)…" /> : null}
+      {meQuery.isPending ? <Spinner text="Загружаем профиль…" /> : null}
       {meQuery.error ? <ApiErrorNotice error={meQuery.error} /> : null}
 
       {me ? (
@@ -69,33 +69,33 @@ export function ProfileWorkspace() {
             </p>
           </Card>
 
-          <Card title="Аккаунт">
+          <details className="fold"><summary>{isGuest?'Гостевой профиль':me.user.displayName} · аккаунт</summary><Card>
             <div className="grid gap-3 sm:grid-cols-3">
               <Stat label="Имя" value={me.user.displayName} />
-              <Stat label="E-mail" value={me.user.email} />
-              <Stat label="Роль" value={me.user.role} hint={`timezone ${me.user.timezone} · locale ${me.user.locale}`} />
+               {!isGuest && <Stat label="E-mail" value={me.user.email} />}
+               <Stat label="Часовой пояс" value={me.user.timezone} />
             </div>
             <p className="text-xs text-slate-500">Аккаунт создан {formatDateTimeRu(me.user.createdAt)}.</p>
             {me.missingForPlan.length > 0 ? (
               <Alert tone="warn" title="Для подбора рациона не хватает данных">
                 <ul className="list-disc pl-5 text-slate-700">
                   {me.missingForPlan.map((item) => (
-                    <li key={item}>{item}</li>
+                     <li key={item}>{({profile:'Личные данные',goals:'Цели питания',city:'Город',retailers:'Магазины'} as Record<string,string>)[item] ?? item}</li>
                   ))}
                 </ul>
               </Alert>
             ) : null}
-          </Card>
+          </Card></details>
 
           {me.preferences ? (
-            <OrganizationCard preferences={me.preferences} />
+            <details className="fold"><summary>Дом и приёмы пищи · {me.preferences.householdSize} чел.</summary><OrganizationCard preferences={me.preferences} /></details>
           ) : (
             <EmptyState title="Настройки питания ещё не заполнены">
               <p>Пройдите онбординг: страницы настроек появятся после первого сохранения предпочтений.</p>
             </EmptyState>
           )}
 
-          {me.preferences ? <BudgetCard snapshot={me} preferences={me.preferences} retailerNames={retailerNames} /> : null}
+          {me.preferences ? <details className="fold" id="budget"><summary>Бюджет и магазины · {formatRubles(me.preferences.weeklyBudgetKopecks)}</summary><BudgetCard snapshot={me} preferences={me.preferences} retailerNames={retailerNames} /></details> : null}
 
           <Card title="Экспорт данных" description="Скачать все данные аккаунта файлом JSON.">
             {exportData.error ? <ApiErrorNotice error={exportData.error} /> : null}
@@ -259,7 +259,7 @@ function BudgetCard({
         budgetPerPerson,
         retailerCodes,
         city,
-        storeIds: preferences.selectedStoreIds,
+        storeIds: city.trim()===preferences.city && preferences.preferredRetailers.every(c=>retailerCodes.includes(c)) ? preferences.selectedStoreIds : [],
         allowMultiStore,
         includeDeliveryInBudget,
         preferredRetailers: retailerCodes,

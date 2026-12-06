@@ -313,7 +313,7 @@ describe('итоги по калориям и БЖУ', () => {
     // Каша (1040 ккал) + курица с рисом (995) + салат (330) = 2365 ккал.
     expect(plan.nutrition?.total).toEqual({ kcal: 2365, proteinG: 177, fatG: 62, carbsG: 272 });
     expect(plan.nutrition?.total).toEqual(expected);
-    expect(plan.nutrition?.exact).toBe(true);
+    expect(plan.nutrition?.exact).toBe(false); // fixture uses ESTIMATED food composition
     expect(plan.nutrition?.unknownShare).toBe(0);
     expect(planDailyAverageKcal(plan)).toBe(2365);
   });

@@ -103,7 +103,7 @@ export class BasketService {
 
     const base = await this.userContext.build(userId);
     const retailerCodes = await this.userContext.retailerCodesFor(userId, input.retailerCodes);
-    const storeIds = await this.userContext.storeIdsFor(userId);
+    const [storeIds, city] = await Promise.all([this.userContext.storeIdsFor(userId), this.userContext.cityFor(userId)]);
     if (retailerCodes.length === 0) {
       throw conflict('Не выбрана ни одна доступная сеть: цены брать не из чего', {
         hint: 'Выберите сеть в настройках или импортируйте прайс (POST /catalog/import).',
@@ -131,7 +131,7 @@ export class BasketService {
       if (!recipeView) continue;
 
       const substitutions = meal.substitutions;
-      const key = substitutions.length > 0 ? `${recipeView.id}#sub${substitutions.length}` : recipeView.id;
+      const key = substitutions.length > 0 ? `${recipeView.id}#${meal.id}` : recipeView.id;
 
       if (!recipesById.has(key)) {
         const clone: RecipeView = substitutions.length === 0 ? recipeView : this.applySubstitutions(recipeView, substitutions);
@@ -144,7 +144,7 @@ export class BasketService {
     const ingredientsById = await this.catalog.loadIngredients([...ingredientIds]);
     const lookups: Lookups = { unitsById, ingredientsById };
 
-    const { candidates, unpricedIngredients } = await this.catalog.loadCandidates([...ingredientIds], retailerCodes, storeIds);
+    const { candidates, unpricedIngredients } = await this.catalog.loadCandidates([...ingredientIds], retailerCodes, storeIds, city);
     const termsByRetailerCode = await this.catalog.loadRetailerTerms(retailerCodes);
 
     const planDraft: PlanDraft = {
@@ -188,6 +188,12 @@ export class BasketService {
     }
 
     const basket = result.basket;
+    if (basket.items.length && (!user.allowMultiStore || input.maxStoreCount === 1)) {
+      const id = basket.items[0]?.storeId;
+      const point = id ? await this.db.retailerStore.findUnique({ where: { id }, select: { nameRu:true, address:true, city:true } }) : null;
+      warnings.push(point ? `Место покупки: ${[point.nameRu, point.city, point.address].filter(Boolean).join(', ')}.`
+        : 'Расчёт по витрине одной сети. Наличие и цены в конкретном филиале могут отличаться.');
+    }
     const isFeasible = basket.withinBudget && basket.unmetDemands.length === 0;
     const nameById = new Map<string, string>();
     for (const item of basket.items) nameById.set(item.productId, item.ingredientNameRu);
