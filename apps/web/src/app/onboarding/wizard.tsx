@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { NutritionPreviewDto, UserSnapshotDto } from '@nutriweek/api-client';
 
 import { ApiErrorNotice, Card, Spinner } from '../../components/ui';
@@ -39,6 +39,24 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
   });
   const [preview, setPreview] = useState<NutritionPreviewDto | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // Шаги, которые пользователь уже сохранил на сервере: по ним решаем,
+  // предупреждать ли о перезагрузке страницы с несохранёнными данными.
+  const [savedSteps, setSavedSteps] = useState<number[]>([]);
+  const [maxVisited, setMaxVisited] = useState(step);
+
+  useEffect(() => {
+    setMaxVisited((current) => Math.max(current, step));
+  }, [step]);
+
+  useEffect(() => {
+    const handler = (event: BeforeUnloadEvent) => {
+      if (savedSteps.includes(maxVisited)) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [savedSteps, maxVisited]);
 
   const data: WizardData | null =
     enums.data && allergens.data && restrictionRefs.data && equipment.data && retailers.data && me.data
@@ -60,6 +78,7 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
 
   const saved = async (text: string) => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.me });
+    setSavedSteps((current) => (current.includes(step) ? current : [...current, step]));
     setMessage(text);
     setStep((current) => Math.min(current + 1, STEP_TITLES.length - 1));
   };
@@ -93,12 +112,26 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
         </Card>
       ) : null}
 
-      {step === 0 ? <ProfileStep {...stepProps} preview={preview} onPreview={setPreview} /> : null}
-      {step === 1 ? <PreferencesStep {...stepProps} /> : null}
-      {step === 2 ? <RestrictionsStep {...stepProps} /> : null}
-      {step === 3 ? <OrganizationStep {...stepProps} /> : null}
-      {step === 4 ? <BudgetStep {...stepProps} /> : null}
-      {step === 5 ? <ConfirmStep {...stepProps} preview={preview} /> : null}
+      {/* Шаги держатся смонтированными (неактивные скрыты классом): введённые данные
+          не теряются при переключении вкладок мастера. */}
+      <div className={step === 0 ? undefined : 'hidden'}>
+        <ProfileStep {...stepProps} preview={preview} onPreview={setPreview} />
+      </div>
+      <div className={step === 1 ? undefined : 'hidden'}>
+        <PreferencesStep {...stepProps} />
+      </div>
+      <div className={step === 2 ? undefined : 'hidden'}>
+        <RestrictionsStep {...stepProps} />
+      </div>
+      <div className={step === 3 ? undefined : 'hidden'}>
+        <OrganizationStep {...stepProps} />
+      </div>
+      <div className={step === 4 ? undefined : 'hidden'}>
+        <BudgetStep {...stepProps} />
+      </div>
+      <div className={step === 5 ? undefined : 'hidden'}>
+        <ConfirmStep {...stepProps} preview={preview} />
+      </div>
     </div>
   );
 }

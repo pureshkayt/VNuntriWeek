@@ -209,3 +209,37 @@ describe('границы безопасного диапазона калори�
     expect(isKcalWithinSafeRange(4201, 'MALE')).toBe(false);
   });
 });
+
+describe('цель пользователя смещает целевую калорийность', () => {
+  // Фикстура: мужчина 35 лет, 180 см, 80 кг, LIGHT + SEDENTARY → factor 1.325,
+  // BMR 1755, TDEE 2325.375 → округлённо 2325.
+  it('поддержание веса: цель равна TDEE', () => {
+    const target = computeNutritionTarget(input({ goals: ['MAINTENANCE'] }));
+    expect(target.kcalTarget).toBe(2325);
+  });
+
+  it('похудение: минус 15% от TDEE в пределах безопасного минимума', () => {
+    const target = computeNutritionTarget(input({ goals: ['WEIGHT_LOSS'] }));
+    expect(target.kcalTarget).toBe(1977); // round(2325.375 × 0.85)
+    expect(target.basis.join(' ')).toContain('похудение');
+  });
+
+  it('набор массы: плюс 10% от TDEE в пределах максимума', () => {
+    const target = computeNutritionTarget(input({ goals: ['WEIGHT_GAIN'] }));
+    expect(target.kcalTarget).toBe(2558); // round(2325.375 × 1.1)
+  });
+
+  it('похудение не опускается ниже безопасного минимума для пола', () => {
+    // Женщина 30 лет, 165 см, 60 кг → TDEE 1749.3; 0.85 × TDEE = 1487 < 1600 → зажим по минимуму.
+    const target = computeNutritionTarget(
+      input({ profile: profile({ sex: 'FEMALE', heightCm: 165, weightKg: 60 }), goals: ['WEIGHT_LOSS'] }),
+    );
+    expect(target.kcalTarget).toBe(1600);
+  });
+
+  it('старые коды целей не смещают калорийность (обратная совместимость)', () => {
+    const balanced = computeNutritionTarget(input({ goals: ['BALANCED'] }));
+    const maintenance = computeNutritionTarget(input({ goals: ['MAINTENANCE'] }));
+    expect(balanced.kcalTarget).toBe(maintenance.kcalTarget);
+  });
+});

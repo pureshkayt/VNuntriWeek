@@ -105,6 +105,23 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
+ * Смещение целевой калорийности относительно TDEE по основной цели пользователя.
+ * Дефицит/профицит намеренно умеренные и ограничены теми же границами безопасности,
+ * что и сам TDEE: цель не может увести рацион ниже безопасного минимума или выше
+ * моделируемого максимума. Остальные цели (BALANCED/MAINTENANCE/прочие) смещение не вносят.
+ */
+const GOAL_KCAL_ADJUSTMENTS = {
+  WEIGHT_LOSS: { factor: 0.85, note: 'Цель «похудение»: целевая калорийность на 15% ниже TDEE, но не ниже безопасного минимума.' },
+  WEIGHT_GAIN: { factor: 1.1, note: 'Цель «набор мышечной массы»: целевая калорийность на 10% выше TDEE, но не выше моделируемого максимума.' },
+} as const;
+
+function goalKcalAdjustment(goals: Goal[]): { factor: number; note?: string } {
+  if (goals.includes('WEIGHT_LOSS')) return GOAL_KCAL_ADJUSTMENTS.WEIGHT_LOSS;
+  if (goals.includes('WEIGHT_GAIN')) return GOAL_KCAL_ADJUSTMENTS.WEIGHT_GAIN;
+  return { factor: 1 };
+}
+
+/**
  * Главный расчёт. Возвращает разрешённый результат либо явный запрет
  * с причинами — без «примерных» чисел, когда расчёт запрещён.
  */
@@ -148,7 +165,9 @@ export function computeNutritionTarget(input: TargetInput): NutritionTarget {
     return { ...blocked, basis, blockedReasons: [...safety.blockedReasons, reason] };
   }
 
-  const kcalTarget = Math.round(tdeeExact);
+  const { factor: goalFactor, note: goalNote } = goalKcalAdjustment(input.goals);
+  const kcalTarget = clamp(Math.round(tdeeExact * goalFactor), minKcal, limits.kcalMax);
+  if (goalNote) basis.push(goalNote);
   const { split, label } = macroSplitFor(input.profile, factor, input.goals);
   const g = MACRO_RULES.gramsPerKcal;
   const macros: MacroSplit = {

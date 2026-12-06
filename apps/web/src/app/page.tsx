@@ -1,96 +1,92 @@
 import Link from 'next/link';
 
-import { formatDateTimeRu } from '../lib/format';
 import { getServerSession } from '../lib/session';
-import { createServerApi } from '../lib/server-api';
-import { Alert, Badge, Card, PageHeader } from '../components/ui';
+import { Card } from '../components/ui';
 
-export const metadata = { title: 'NutriWeek' };
+export const metadata = { title: 'NutriWeek — рацион на неделю без лишних усилий' };
 
-/** Серверная страница: состояние API и наличие сессии проверяются реальными запросами. */
+const FEATURES = [
+  {
+    icon: '🥗',
+    title: 'Личные нормы',
+    text: 'Базовый обмен и расход с активностью считаются по формуле Миффлина — Сан Жеора; цель (похудение, поддержание, набор) смещает целевую калорийность в безопасных пределах.',
+  },
+  {
+    icon: '📅',
+    title: 'Меню на неделю',
+    text: 'Планировщик собирает рацион на 1–14 дней под ваши ограничения, нелюбимые продукты, бюджет времени на готовку и кошелёк.',
+  },
+  {
+    icon: '🛒',
+    title: 'Корзина и список покупок',
+    text: 'Товары подбираются по выбранным сетям и городам, корзина оптимизируется по цене, список покупок — готов к походу в магазин.',
+  },
+  {
+    icon: '🛡️',
+    title: 'Безопасность прежде всего',
+    text: 'Расчёт не выдаётся при рисках (возраст, беременность, расстройства пищевого поведения): сервис честно объясняет причину, а не «подгоняет» цифры.',
+  },
+];
+
+/** Публичная витрина: без технических блоков — только суть продукта и вход. */
 export default async function LandingPage() {
-  const { user, error } = await getServerSession();
-
-  let health: { status: string; environment: string; uptimeSeconds: number; timestamp: string } | null = null;
-  let readiness: { status: string; database: boolean; demoCatalogAllowed: boolean; retailerSyncEnabled: boolean } | null = null;
-  try {
-    const api = await createServerApi();
-    health = await api.health.ping();
-    readiness = await api.health.ready();
-  } catch {
-    health = null;
-    readiness = null;
-  }
+  const { user } = await getServerSession();
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <PageHeader
-        title="NutriWeek"
-        subtitle="Рацион на неделю для домохозяйства: нормы, подбор блюд, корзина по выбранным сетям и список покупок."
-        actions={
-          user ? (
-            <Link className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white" href="/app">
+    <main className="mx-auto max-w-5xl px-4 py-10">
+      <div className="rounded-2xl bg-gradient-to-br from-teal-700 to-emerald-600 px-6 py-10 text-white shadow-lg">
+        <h1 className="text-3xl font-bold sm:text-4xl">Что съесть на неделе — решено за вас</h1>
+        <p className="mt-3 max-w-2xl text-teal-50">
+          NutriWeek считает ваши нормы калорийности, собирает рацион из простых блюд под ограничения и бюджет,
+          превращает его в корзину и список покупок по вашим магазинам.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          {user ? (
+            <Link className="rounded-xl bg-white px-5 py-2.5 font-medium text-teal-800 shadow" href="/app">
               Перейти в приложение
             </Link>
           ) : (
-            <div className="flex gap-2">
-              <Link className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white" href="/register">
+            <>
+              <Link className="rounded-xl bg-white px-5 py-2.5 font-medium text-teal-800 shadow" href="/register">
                 Создать аккаунт
               </Link>
-              <Link className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium" href="/login">
+              <Link
+                className="rounded-xl border border-white/60 px-5 py-2.5 font-medium text-white hover:bg-white/10"
+                href="/login"
+              >
                 Войти
               </Link>
-            </div>
-          )
-        }
-      />
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card title="Что делает сервис">
-          <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700">
-            <li>Мастер онбординга собирает профиль, цели, ограничения, состав домохозяйства и бюджет.</li>
-            <li>Нормы считаются формулой Миффлина — Сан Жеора; при рисках расчёт блокируется правилом безопасности.</li>
-            <li>Генератор собирает рацион на 1–14 дней и подбирает товары в выбранных сетях.</li>
-            <li>Корзина и список покупок пересчитываются после правок рациона.</li>
-          </ol>
-        </Card>
-
-        <Card title="Состояние сервиса" description="Ответы GET /health и GET /health/ready">
-          {error ? <ApiStatusNotice text={error.message} /> : null}
-          {health ? (
-            <p className="text-sm">
-              <Badge tone="ok">API отвечает</Badge> <span className="ml-1 text-slate-600">статус {health.status}</span>, окружение{' '}
-              {health.environment}, аптайм {Math.round(health.uptimeSeconds)} с. Проверено {formatDateTimeRu(health.timestamp)}.
-            </p>
-          ) : (
-            <ApiStatusNotice text="GET /health не ответил: сервис приложений недоступен." />
+            </>
           )}
-          {readiness ? (
-            <ul className="space-y-1 text-sm text-slate-700">
-              <li>
-                Готовность: <Badge tone={readiness.status === 'ok' ? 'ok' : 'warn'}>{readiness.status}</Badge>
-              </li>
-              <li>База данных: {readiness.database ? 'доступна' : 'недоступна'}</li>
-              <li>Демонстрационный каталог разрешён: {readiness.demoCatalogAllowed ? 'да' : 'нет'}</li>
-              <li>Синхронизация сетей включена: {readiness.retailerSyncEnabled ? 'да' : 'нет'}</li>
-            </ul>
-          ) : null}
-        </Card>
+          <Link
+            className="rounded-xl border border-white/60 px-5 py-2.5 font-medium text-white hover:bg-white/10"
+            href="/guest"
+          >
+            Попробовать как гость — без регистрации
+          </Link>
+        </div>
       </div>
 
-      {user ? (
-        <div className="mt-4">
-          <Alert tone="info" title={`Вы вошли: ${user.displayName}`}>
-            <p>
-              {user.email} — роль {user.role}. Данные приложения загружаются из API, демо-заполнения в интерфейсе нет.
-            </p>
-          </Alert>
-        </div>
-      ) : null}
+      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        {FEATURES.map((feature) => (
+          <Card key={feature.title}>
+            <div className="flex items-start gap-3">
+              <span className="text-2xl" aria-hidden>
+                {feature.icon}
+              </span>
+              <div>
+                <h2 className="font-semibold">{feature.title}</h2>
+                <p className="mt-1 text-sm text-slate-600">{feature.text}</p>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      <p className="mt-6 text-xs text-slate-500">
+        Расчёты носят информационный характер и не являются медицинской рекомендацией. Цены каталога до получения
+        реальных прайсов помечаются как демонстрационные.
+      </p>
     </main>
   );
-}
-
-function ApiStatusNotice({ text }: { text: string }) {
-  return <Alert tone="warn">{text}</Alert>;
 }

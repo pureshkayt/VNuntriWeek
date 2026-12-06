@@ -11,12 +11,33 @@ import { ENUM_OPTIONS, knownOnly, optionsFor } from '../../lib/enums';
 import { queryKeys } from '../../lib/query-keys';
 import type { StepProps } from './types';
 
-/** Шаг 2 мастера: цели, кухни, сложность и лимиты готовки — PUT /users/me/preferences. */
+/** Шаг 2 мастера: цели, кухни, сложность и лимиты готовки. */
+
+/** Основные цели: выбирают ровно одну; от цели зависит целевая калорийность. */
+const PRIMARY_GOALS = [
+  { code: 'WEIGHT_LOSS', title: 'Похудение', hint: 'Целевая калорийность на 15% ниже вашего расхода (TDEE), но не ниже безопасного минимума. Меню и порции подберутся под этот режим.' },
+  { code: 'MAINTENANCE', title: 'Поддержание веса', hint: 'Целевая калорийность равна расходу — энергия приходит и тратится в балансе.' },
+  { code: 'WEIGHT_GAIN', title: 'Набор мышечной массы', hint: 'Целевая калорийность на 10% выше расхода, в пределах безопасного максимума.' },
+] as const;
+
+/** Дополнительные настройки: можно выбрать несколько или ничего. */
+const EXTRA_GOALS = [
+  { code: 'ACTIVE_FUEL', title: 'Больше белка', hint: 'Повышенная доля белка в БЖУ — поддержка мышц и сытость.' },
+  { code: 'VARIETY', title: 'Разнообразие', hint: 'Меньше повторений одних и тех же блюд на неделе.' },
+  { code: 'EASY_BUDGET_COOKING', title: 'Простое и экономное', hint: 'Приоритет простых и недорогих блюд.' },
+] as const;
 export function PreferencesStep({ data, saved, goBack }: StepProps) {
   const queryClient = useQueryClient();
   const savedPreferences = data.snapshot.preferences;
 
-  const [goals, setGoals] = useState<string[]>(savedPreferences?.goals?.length ? savedPreferences.goals : ['BALANCED']);
+  const [primaryGoal, setPrimaryGoal] = useState<string>(() => {
+    const saved = savedPreferences?.goals ?? [];
+    return saved.find((code) => PRIMARY_GOALS.some((goal) => goal.code === code)) ?? 'MAINTENANCE';
+  });
+  const [extraGoals, setExtraGoals] = useState<string[]>(() => {
+    const saved = savedPreferences?.goals ?? [];
+    return saved.filter((code) => EXTRA_GOALS.some((goal) => goal.code === code));
+  });
   const [cuisines, setCuisines] = useState<string[]>(
     savedPreferences?.cuisines?.length ? savedPreferences.cuisines : ['HOME', 'EVERYDAY'],
   );
@@ -35,7 +56,7 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
   const mutation = useMutation({
     mutationFn: () =>
       getApi().users.savePreferences({
-        goals: knownOnly(ENUM_OPTIONS.goals, goals),
+        goals: knownOnly(ENUM_OPTIONS.goals, [primaryGoal, ...extraGoals]),
         cuisines: knownOnly(ENUM_OPTIONS.cuisines, cuisines),
         complexityAllowance: knownOnly(ENUM_OPTIONS.difficulties, complexity),
         dislikedCategories: knownOnly(ENUM_OPTIONS.dislikeCategories, dislikedCategories),
@@ -56,10 +77,47 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
   if (mutation.error) return <ApiErrorNotice error={mutation.error} />;
 
   return (
-    <Card title="Цели и предпочтения" description="Сервер сохранит их через PUT /users/me/preferences.">
+    <Card title="Цели и предпочтения" description="Цель и тонкости влияют на калорийность, подбор блюд и список покупок.">
       <fieldset>
-        <legend className="mb-1 text-sm font-medium">Цель питания</legend>
-        <CheckboxGroup options={optionsFor('goals', data.enums.goals)} values={goals} onChange={setGoals} labelGroup="goal" />
+        <legend className="mb-2 text-sm font-medium">Ваша цель</legend>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {PRIMARY_GOALS.map((goal) => (
+            <button
+              key={goal.code}
+              type="button"
+              onClick={() => setPrimaryGoal(goal.code)}
+              className={`rounded-xl border p-3 text-left transition ${
+                primaryGoal === goal.code ? 'border-teal-700 bg-teal-50 ring-1 ring-teal-700' : 'border-slate-300 bg-white hover:border-teal-600'
+              }`}
+            >
+              <span className="block text-sm font-semibold">{goal.title}</span>
+              <span className="mt-1 block text-xs text-slate-600">{goal.hint}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium">Дополнительно (по желанию)</legend>
+        <div className="space-y-2">
+          {EXTRA_GOALS.map((goal) => (
+            <label key={goal.code} className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={extraGoals.includes(goal.code)}
+                onChange={(event) =>
+                  setExtraGoals((current) =>
+                    event.target.checked ? [...current, goal.code] : current.filter((code) => code !== goal.code),
+                  )
+                }
+              />
+              <span>
+                <span className="font-medium">{goal.title}</span>
+                <span className="block text-xs text-slate-600">{goal.hint}</span>
+              </span>
+            </label>
+          ))}
+        </div>
       </fieldset>
 
       <fieldset>
@@ -80,6 +138,10 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
           onChange={setComplexity}
           labelGroup="difficulty"
         />
+        <p className="mt-2 text-xs text-slate-500">
+          Сложность блюда — оценка трудовозатрат рецепта (время готовки и число шагов); она задана в библиотеке рецептов.
+          Отметьте допустимые уровни — планировщик не будет предлагать блюда сложнее выбранного.
+        </p>
       </fieldset>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -91,7 +153,7 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
           onChange={setPerMeal}
           min={5}
           max={240}
-          hint="Контракт допускает 5–240 минут."
+          hint="Сколько минут вы готовы тратить на одно блюдо."
         />
         <NumberField
           label="Максимум минут готовки в день"
@@ -99,7 +161,7 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
           onChange={setPerDay}
           min={15}
           max={600}
-          hint="Подсказка по сид-данным: при 45 минутах в день планировщик отклоняет все 33 рецепта каталога — нужно 120 и больше."
+          hint="Если лимит слишком маленький, планировщик предложит только совсем простые блюда."
         />
         <NumberField
           label="Сколько раз в неделю можно повторять блюдо"
@@ -131,7 +193,7 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
         <Button type="button" tone="secondary" onClick={goBack}>
           Назад
         </Button>
-        <Button type="button" onClick={() => mutation.mutate()} disabled={mutation.isPending || goals.length === 0}>
+        <Button type="button" onClick={() => mutation.mutate()} disabled={mutation.isPending}>
           {mutation.isPending ? 'Сохраняем...' : 'Сохранить и дальше'}
         </Button>
       </div>

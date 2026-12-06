@@ -81,6 +81,8 @@ export const GOALS = [
   'ACTIVE_FUEL',
   'VARIETY',
   'EASY_BUDGET_COOKING',
+  'WEIGHT_LOSS',
+  'WEIGHT_GAIN',
 ] as const;
 export type Goal = (typeof GOALS)[number];
 
@@ -123,6 +125,8 @@ export const LABELS_RU = {
     ACTIVE_FUEL: 'Питание с учётом физической активности',
     VARIETY: 'Больше разнообразия в рационе',
     EASY_BUDGET_COOKING: 'Удобное и экономное приготовление',
+    WEIGHT_LOSS: 'Похудение (безопасный дефицит калорийности)',
+    WEIGHT_GAIN: 'Набор мышечной массы (умеренный профицит калорийности)',
   } satisfies Record<Goal, string>,
   cuisine: {
     HOME: 'Домашняя кухня',

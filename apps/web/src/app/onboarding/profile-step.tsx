@@ -8,11 +8,25 @@ import { SAFETY_LIMITS, type NutritionPreviewInput, type OnboardingProfileInput 
 import type { NutritionPreviewDto } from '@nutriweek/api-client';
 
 import { BlockedNotice, TargetHonesty } from '../../components/data-honesty';
-import { CheckboxGroup, NumberField, SwitchField } from '../../components/forms';
+import { NumberField, SwitchField } from '../../components/forms';
 import { ApiErrorNotice, Button, Card, Field, Select, Stat, TextInput } from '../../components/ui';
 import { getApi } from '../../lib/client-api';
 import { formatKcal, labelOf } from '../../lib/format';
 import { parseNumber, toDateInputValue, type StepProps } from './types';
+
+/** Пояснения, что стоит выбрать пользователю (подсказка под списком). */
+const ACTIVITY_HINTS: Record<string, string> = {
+  SEDENTARY: 'Сидячий образ жизни: работа за столом, минимум ходьбы.',
+  LIGHT: 'Лёгкая активность: прогулки, редкий спорт 1–2 раза в неделю.',
+  MODERATE: 'Умеренная: быстрая ходьба или спорт 3–5 раз в неделю.',
+  HIGH: 'Высокая: интенсивные тренировки 6–7 раз в неделю или физический труд.',
+  ATHLETE: 'Очень высокая: профессиональный спорт или тяжёлый труд ежедневно.',
+};
+const TRAINING_HINTS: Record<string, string> = {
+  LOW: 'Лёгкие: растяжка, йога, спокойный темп — свободно разговариваете во время нагрузки.',
+  MODERATE: 'Средние: дыхание учащено, но вы говорите полными фразами без одышки.',
+  HIGH: 'Интенсивные: говорить короткими фразами с одышкой — нагрузка выше 80% от максимального пульса.',
+};
 
 export function ProfileStep({
   data,
@@ -36,13 +50,13 @@ export function ProfileStep({
   const [isPregnantOrLactating, setIsPregnantOrLactating] = useState(profile?.isPregnantOrLactating ?? false);
   const [hasChronicDisease, setHasChronicDisease] = useState(profile?.hasChronicDisease ?? false);
   const [hasEatingDisorderHistory, setHasEatingDisorderHistory] = useState(profile?.hasEatingDisorderHistory ?? false);
-  const [medicalNote, setMedicalNote] = useState(profile?.medicalNote ?? '');
 
-  const [goals, setGoals] = useState<string[]>(() => {
-    const saved = data.snapshot.preferences?.goals ?? [];
-    if (saved.length > 0) return [...saved];
-    return data.enums.goals.includes('BALANCED') ? ['BALANCED'] : [];
-  });
+  // Цель задаётся на шаге «Цели и предпочтения» (единственный источник); здесь расчёт превью
+  // использует сохранённые цели или нейтральное поддержание веса.
+  const previewGoals = (data.snapshot.preferences?.goals?.length
+    ? data.snapshot.preferences.goals
+    : ['MAINTENANCE']) as NutritionPreviewInput['goals'];
+
   const [formError, setFormError] = useState<string | null>(null);
 
   function profileInput(): OnboardingProfileInput {
@@ -58,7 +72,6 @@ export function ProfileStep({
       isPregnantOrLactating,
       hasChronicDisease,
       hasEatingDisorderHistory,
-      medicalNote: medicalNote.trim().length > 0 ? medicalNote.trim() : undefined,
     };
   }
 
@@ -75,10 +88,6 @@ export function ProfileStep({
       setFormError('Нужен рост или вес — хотя бы один параметр для расчёта.');
       return false;
     }
-    if (goals.length === 0) {
-      setFormError('Выберите хотя бы одну цель: она влияет на калорийность рациона.');
-      return false;
-    }
     setFormError(null);
     return true;
   }
@@ -87,7 +96,7 @@ export function ProfileStep({
     mutationFn: () =>
       getApi().nutrition.preview({
         ...profileInput(),
-        goals: goals as NutritionPreviewInput['goals'],
+        goals: previewGoals,
       }),
     onSuccess: (result) => onPreview(result),
     onError: () => onPreview(null),
@@ -157,6 +166,7 @@ export function ProfileStep({
                 </option>
               ))}
             </Select>
+            {activityLevel ? <p className="mt-1 text-xs text-slate-500">{ACTIVITY_HINTS[activityLevel]}</p> : null}
           </Field>
           <Field label="Активность на работе">
             <Select value={jobActivity} onChange={(event) => setJobActivity(event.target.value)}>
@@ -176,22 +186,22 @@ export function ProfileStep({
                 </option>
               ))}
             </Select>
+            {trainingIntensity ? <p className="mt-1 text-xs text-slate-500">{TRAINING_HINTS[trainingIntensity]}</p> : null}
           </Field>
         </div>
 
         <div className="space-y-2">
-          <SwitchField label="Беременность или кормление" checked={isPregnantOrLactating} onChange={setIsPregnantOrLactating} hint="Сервер усилит правила безопасности" />
+          <SwitchField
+            label="Беременность или кормление"
+            checked={isPregnantOrLactating}
+            onChange={setIsPregnantOrLactating}
+            hint="Это особый период: пересчитаем рекомендации бережно и не будем назначать дефицит калорий."
+          />
           <SwitchField label="Есть хроническое заболевание" checked={hasChronicDisease} onChange={setHasChronicDisease} />
           <SwitchField label="Были расстройства пищевого поведения" checked={hasEatingDisorderHistory} onChange={setHasEatingDisorderHistory} hint="При этом флаге дефицит калорий не назначается" />
-          <Field label="Медицинская заметка" hint="До 500 символов, видно только вам">
-            <TextInput value={medicalNote} onChange={(event) => setMedicalNote(event.target.value)} maxLength={500} />
-          </Field>
-        </div>
+                  </div>
 
-        <Field label="Цель" hint="Нужна уже здесь: от цели зависит расчёт норм">
-          <CheckboxGroup options={data.enums.goals} values={goals} onChange={setGoals} labelGroup="goal" />
-        </Field>
-
+        
         <div className="flex flex-wrap gap-2">
           <Button
             tone="secondary"
@@ -200,7 +210,7 @@ export function ProfileStep({
             }}
             disabled={previewMutation.isPending}
           >
-            {previewMutation.isPending ? 'Считаем нормы...' : 'Рассчитать нормы (POST /nutrition/preview)'}
+            {previewMutation.isPending ? 'Считаем нормы...' : 'Рассчитать нормы'}
           </Button>
           <Button
             onClick={() => {

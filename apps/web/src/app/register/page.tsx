@@ -22,13 +22,20 @@ export default function RegisterPage() {
   const queryClient = useQueryClient();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [pending, setPending] = useState(false);
 
+  const passwordsMismatch = passwordConfirm.length > 0 && password !== passwordConfirm;
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (password !== passwordConfirm) {
+      setError(new Error('Пароли не совпадают — проверьте поле «Повторите пароль».'));
+      return;
+    }
     setPending(true);
     setError(null);
     try {
@@ -76,6 +83,21 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </Field>
+          <Field
+            label="Повторите пароль"
+            hint={passwordsMismatch ? undefined : 'Введите тот же пароль ещё раз — защита от опечаток'}
+            error={passwordsMismatch ? 'Пароли не совпадают' : undefined}
+          >
+            <TextInput
+              type="password"
+              name="passwordConfirm"
+              autoComplete="new-password"
+              required
+              minLength={10}
+              value={passwordConfirm}
+              onChange={(e) => setPasswordConfirm(e.target.value)}
+            />
+          </Field>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>
@@ -90,6 +112,10 @@ export default function RegisterPage() {
             Уже есть аккаунт?{' '}
             <Link className="text-teal-700 underline" href="/login">
               Войти
+            </Link>
+            {' · '}
+            <Link className="text-teal-700 underline" href="/guest">
+              Попробовать как гость
             </Link>
           </p>
         </form>
