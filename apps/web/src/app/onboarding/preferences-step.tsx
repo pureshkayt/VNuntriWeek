@@ -47,7 +47,6 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
   const [dislikedCategories, setDislikedCategories] = useState<string[]>(savedPreferences?.dislikedCategories ?? []);
   const [spiceLevel, setSpiceLevel] = useState(String(savedPreferences?.spiceLevel ?? 1));
   const [varietyLevel, setVarietyLevel] = useState(String(savedPreferences?.varietyLevel ?? 4));
-  const [perMeal, setPerMeal] = useState(String(savedPreferences?.maxCookMinutesPerMeal ?? 45));
   const [perDay, setPerDay] = useState(String(savedPreferences?.maxCookMinutesPerDay ?? 120));
   const [repeatLimit, setRepeatLimit] = useState(String(savedPreferences?.maxRepeatSameRecipePerWeek ?? 2));
   const [favourites, setFavourites] = useState<string[]>(savedPreferences?.favouriteIngredientIds ?? []);
@@ -64,7 +63,9 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
         dislikedIngredientIds: disliked,
         spiceLevel: Number(spiceLevel),
         varietyLevel: Number(varietyLevel),
-        maxCookMinutesPerMeal: Number(perMeal),
+        // Лимит на одно блюдо убран из интерфейса (остался лимит на день): отправляем
+        // сохранённое значение или дефолт 45 минут, чтобы схема предпочтений была довольна.
+        maxCookMinutesPerMeal: savedPreferences?.maxCookMinutesPerMeal ?? 45,
         maxCookMinutesPerDay: Number(perDay),
         maxRepeatSameRecipePerWeek: Number(repeatLimit),
       }),
@@ -146,14 +147,13 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <NumberField label="Острота (0–3)" value={spiceLevel} onChange={setSpiceLevel} min={0} max={3} />
-        <NumberField label="Разнообразие (1–5)" value={varietyLevel} onChange={setVarietyLevel} min={1} max={5} />
         <NumberField
-          label="Максимум минут на одно блюдо"
-          value={perMeal}
-          onChange={setPerMeal}
-          min={5}
-          max={240}
-          hint="Сколько минут вы готовы тратить на одно блюдо."
+          label="Разнообразие (1–5)"
+          value={varietyLevel}
+          onChange={setVarietyLevel}
+          min={1}
+          max={5}
+          hint="Чем выше значение, тем реже повторяются блюда за неделю; при «готовить одним блоком» повторы всё равно ограничены этим значением."
         />
         <NumberField
           label="Максимум минут готовки в день"
@@ -178,6 +178,7 @@ export function PreferencesStep({ data, saved, goBack }: StepProps) {
           options={optionsFor('dislikeCategories', data.enums.dislikeCategories)}
           values={dislikedCategories}
           onChange={setDislikedCategories}
+          labelGroup="dislikeCategory"
         />
       </fieldset>
 

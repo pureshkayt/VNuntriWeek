@@ -244,3 +244,31 @@ describe('snackShare', () => {
     expect(snackShare({ requiredGrams: 0, usedBy: [{ mealType: 'SNACK', grams: 0 }] })).toBe(0);
   });
 });
+
+describe('бытовая поваренка не попадает в список покупок', () => {
+  it('соль и сахар исключены из спроса, остальные ингредиенты остаются', () => {
+    const salt = ingredientView('salt_table', 'Соль пищевая', { storageClass: 'DRY_GOODS' });
+    const sugar = ingredientView('sugar_white', 'Сахар-песок', { storageClass: 'DRY_GOODS' });
+    const allIngredients = mapById([...ingredientsById.values(), salt, sugar]);
+    const rSoup = recipeView('r-soup', {
+      titleRu: 'Суп с солью и сахаром',
+      servingsDefault: 2,
+      ingredients: [
+        recipeIngredient('r-soup', 'oats', 'g', 100, { isMain: true }),
+        recipeIngredient('r-soup', 'salt_table', 'g', 5),
+        recipeIngredient('r-soup', 'sugar_white', 'g', 3),
+      ],
+    });
+    const result = aggregateDemand({
+      plan: planDraft({ meals: [{ dayIndex: 0, mealType: 'LUNCH', recipeId: 'r-soup', servings: 2, manual: false }] }),
+      recipesById: mapById([rSoup]),
+      ingredientsById: allIngredients,
+      lookups: { unitsById: units, ingredientsById: allIngredients },
+      user: userContext({ pantry: [] }),
+      now: NOW,
+    });
+    expect(result.demands.has('salt_table')).toBe(false);
+    expect(result.demands.has('sugar_white')).toBe(false);
+    expect(result.demands.has('oats')).toBe(true);
+  });
+});

@@ -102,6 +102,28 @@ describe('ранжирование рецептов', () => {
     expect(repeated.score).toBeGreaterThan(normal.score);
   });
 
+  it('при высоком разнообразии batchCooking смягчает повтор слабее', () => {
+    const lowVariety = scoreRecipe(
+      recipe,
+      context({
+        user: userContext({ batchCooking: true, varietyLevel: 2 }),
+        recipeCounts: new Map([['r-chicken', 2]]),
+        mainIngredientCounts: new Map([['chicken', 1]]),
+      }),
+      balancedMeal,
+    );
+    const highVariety = scoreRecipe(
+      recipe,
+      context({
+        user: userContext({ batchCooking: true, varietyLevel: 5 }),
+        recipeCounts: new Map([['r-chicken', 2]]),
+        mainIngredientCounts: new Map([['chicken', 1]]),
+      }),
+      balancedMeal,
+    );
+    expect(highVariety.score).toBeLessThan(lowVariety.score);
+  });
+
   it('любимый рецепт получает надбавку', () => {
     const plain = scoreRecipe(recipe, context(), balancedMeal);
     const favourite = scoreRecipe(recipe, context({ user: userContext({ favouriteRecipeIds: ['r-chicken'] }) }), balancedMeal);

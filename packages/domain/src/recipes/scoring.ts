@@ -89,7 +89,9 @@ export function scoreRecipe(
 
   // varietyLevel 1..5: при 1 разнообразие почти не важно, при 5 — критично.
   const varietyImportance = clamp01((user.varietyLevel - 1) / 4);
-  const batchCookingDiscount = user.batchCooking ? 0.4 : 1;
+  // batchCooking смягчает штраф за повтор, но чем выше желаемое разнообразие
+  // (varietyLevel 4–5), тем реже одно блюдо должно повторяться: смягчение слабее.
+  const batchCookingDiscount = user.batchCooking ? (user.varietyLevel >= 4 ? 0.7 : 0.4) : 1;
   const variety = clamp01((1 - repetitionPenalty) * 0.6 + (1 - mainIngredientPenalty) * 0.4) * varietyImportance;
 
   const totalMinutes = recipe.cookMinutes + recipe.prepMinutes;

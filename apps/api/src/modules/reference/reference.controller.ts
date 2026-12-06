@@ -4,7 +4,7 @@ import { ingredientQuerySchema, type IngredientQueryInput, RATE_LIMIT } from '@n
 
 import { Public, RateLimit } from '../../common/auth/types.js';
 import { CONFIG_TOKEN, type ConfigService } from '../../common/config/config.service.js';
-import { badRequest, integrationUnavailable } from '../../common/errors/app-error.js';
+import { PRISMA_TOKEN, type PrismaService } from '../../common/db/prisma.service.js';
 import { ZodValidationPipe } from '../../common/http/zod-validation.pipe.js';
 import { REFERENCE_SERVICE_TOKEN, type ReferenceService } from './reference.service.js';
 
@@ -14,6 +14,7 @@ export class ReferenceController {
   constructor(
     @Inject(REFERENCE_SERVICE_TOKEN) private readonly reference: ReferenceService,
     @Inject(CONFIG_TOKEN) private readonly config: ConfigService,
+    @Inject(PRISMA_TOKEN) private readonly db: PrismaService,
   ) {}
 
   @Get('enums')
@@ -67,36 +68,81 @@ export class ReferenceController {
   }
 
   /**
-   * Подсказки городов для поля «город» в UI: прокси к Яндекс.Геокодеру.
-   * Ключ держится на сервере (GEOCODER_API_KEY); без ключа эндпоинт честно
-   * отвечает 503, а интерфейс откатывается к обычному полю ввода.
+   * Подсказки городов для поля «город» в UI. Основной источник — Яндекс.Геокодер
+   * (ключ GEOCODER_API_KEY на сервере). Если геокодер недоступен или ключ ограничен,
+   * честно откатываемся к городам из каталога магазинов: подсказки работают всегда,
+   * а источник указан в ответе.
    */
   @Get('geo/suggest')
-  @ApiOperation({ summary: 'Подсказки населённых пунктов (Яндекс.Геокодер)' })
-  async geoSuggest(@Query('q') q: string | undefined): Promise<{ suggestions: string[] }> {
+  @ApiOperation({ summary: 'Подсказки населённых пунктов (геокодер или города каталога магазинов)' })
+  async geoSuggest(
+    @Query('q') q: string | undefined,
+  ): Promise<{ suggestions: string[]; source: 'geocoder' | 'store_cities' | 'city_reference' }> {
     const text = (q ?? '').trim();
-    if (text.length < 2) return { suggestions: [] };
+    if (text.length < 2) return { suggestions: [], source: 'store_cities' };
+
     const key = this.config.env.GEOCODER_API_KEY;
-    if (!key) {
-      throw integrationUnavailable(
-        'Подсказки городов недоступны: не настроен ключ Яндекс.Геокодера (GEOCODER_API_KEY). Поле города остаётся ручным вводом.',
-      );
+    let suggestions: string[] = [];
+    let fromGeocoder = false;
+    if (key) {
+      const url = new URL('https://suggest-maps.yandex.ru/v1/suggest');
+      url.searchParams.set('apikey', key);
+      url.searchParams.set('text', text);
+      url.searchParams.set('types', 'locality');
+      url.searchParams.set('lang', 'ru_RU');
+      url.searchParams.set('results', '8');
+      try {
+        const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
+        if (response.ok) {
+          const body = (await response.json()) as { results?: { text: string }[] };
+          suggestions = (body.results ?? []).map((item) => item.text).filter(Boolean);
+          fromGeocoder = suggestions.length > 0;
+        }
+      } catch {
+        // Геокодер недоступен или ограничил ключ — переходим к локальному источнику.
+      }
     }
-    const url = new URL('https://suggest-maps.yandex.ru/v1/suggest');
-    url.searchParams.set('apikey', key);
-    url.searchParams.set('text', text);
-    url.searchParams.set('types', 'locality');
-    url.searchParams.set('lang', 'ru_RU');
-    url.searchParams.set('results', '8');
-    let body: { results?: { text: string }[] };
-    try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
-      if (!response.ok) throw badRequest(`Геокодер ответил кодом ${response.status}`);
-      body = (await response.json()) as { results?: { text: string }[] };
-    } catch (error) {
-      if (error instanceof Error && error.message.includes('Геокодер ответил')) throw error;
-      throw integrationUnavailable('Геокодер недоступен: подсказки временно отключены.');
+
+    if (fromGeocoder) return { suggestions, source: 'geocoder' };
+
+    if (suggestions.length === 0) {
+      const rows = await this.db.retailerStore.findMany({
+        where: { city: { contains: text, mode: 'insensitive' } },
+        select: { city: true },
+        distinct: ['city'],
+        take: 8,
+      });
+      suggestions = rows.map((row) => row.city);
+      if (suggestions.length > 0) return { suggestions, source: 'store_cities' };
     }
-    return { suggestions: (body.results ?? []).map((item) => item.text).filter(Boolean) };
+    // Последний фолбэк — справочный список крупных городов: это справочная
+    // информация (как enum-подписи), а не «данные о магазине»; наличие цен
+    // в городе UI и так помечает демо-каталогом.
+    suggestions = CITY_FALLBACK.filter((name) => name.toLowerCase().includes(text.toLowerCase())).slice(0, 8);
+    return { suggestions, source: 'city_reference' };
   }
 }
+
+/** Справочный список крупных городов для подсказок, когда геокодер недоступен. */
+const CITY_FALLBACK = [
+  'Москва',
+  'Санкт-Петербург',
+  'Новосибирск',
+  'Екатеринбург',
+  'Казань',
+  'Нижний Новгород',
+  'Челябинск',
+  'Уфа',
+  'Самара',
+  'Ростов-на-Дону',
+  'Омск',
+  'Красноярск',
+  'Воронеж',
+  'Пермь',
+  'Волгоград',
+  'Барнаул',
+  'Владивосток',
+  'Иркутск',
+  'Хабаровск',
+  'Тюмень',
+];

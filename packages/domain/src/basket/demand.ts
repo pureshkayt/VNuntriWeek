@@ -22,6 +22,13 @@ import type {
   UserContext,
 } from '../types.js';
 
+/**
+ * Бытовая поваренка: соль и сахар подразумеваются у каждого на кухне, рецепты
+ * указывают их «по вкусу». В спрос на корзину и список покупок они не попадают;
+ * КБЖУ блюд считается по полному составу рецепта.
+ */
+export const STAPLE_INGREDIENT_CODES = ['salt_table', 'sugar_white'];
+
 export interface DemandAggregate {
   demands: Map<string, IngredientDemandAccumulator>;
   decisions: DecisionRecord[];
@@ -67,6 +74,13 @@ export function aggregateDemand(input: DemandInput): DemandAggregate {
     const scaled = scaleRecipeToGrams(recipe, meal.servings, input.lookups);
 
     for (const line of scaled.lines) {
+      const ingredient = input.ingredientsById.get(line.ingredientId);
+      // Соль и сахар — бытовая поваренка: в рецептах они «по вкусу», список покупок
+      // не засоряем. КБЖУ блюд при этом их учитывают по-прежнему.
+      if (ingredient && STAPLE_INGREDIENT_CODES.includes(ingredient.code)) {
+        continue;
+      }
+
       if (line.massUnknown) {
         warnings.push(
           `Ингредиент «${line.ingredientNameRu}» из рецепта «${recipe.titleRu}» нельзя перевести в граммы: позиция не будет в списке покупок.`,
@@ -101,7 +115,6 @@ export function aggregateDemand(input: DemandInput): DemandAggregate {
           grams: line.grams,
         });
       } else {
-        const ingredient = input.ingredientsById.get(line.ingredientId);
         demands.set(line.ingredientId, {
           ingredientId: line.ingredientId,
           ingredientNameRu: ingredient?.nameRu ?? line.ingredientId,

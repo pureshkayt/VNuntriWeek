@@ -14,19 +14,36 @@ import { getApi } from '../../lib/client-api';
 import { formatKcal, labelOf } from '../../lib/format';
 import { parseNumber, toDateInputValue, type StepProps } from './types';
 
-/** Пояснения, что стоит выбрать пользователю (подсказка под списком). */
-const ACTIVITY_HINTS: Record<string, string> = {
-  SEDENTARY: 'Сидячий образ жизни: работа за столом, минимум ходьбы.',
-  LIGHT: 'Лёгкая активность: прогулки, редкий спорт 1–2 раза в неделю.',
-  MODERATE: 'Умеренная: быстрая ходьба или спорт 3–5 раз в неделю.',
-  HIGH: 'Высокая: интенсивные тренировки 6–7 раз в неделю или физический труд.',
-  ATHLETE: 'Очень высокая: профессиональный спорт или тяжёлый труд ежедневно.',
-};
-const TRAINING_HINTS: Record<string, string> = {
-  LOW: 'Лёгкие: растяжка, йога, спокойный темп — свободно разговариваете во время нагрузки.',
-  MODERATE: 'Средние: дыхание учащено, но вы говорите полными фразами без одышки.',
-  HIGH: 'Интенсивные: говорить короткими фразами с одышкой — нагрузка выше 80% от максимального пульса.',
-};
+/**
+ * Единое поле «Активность»: каждая опция — комбинация уровня активности, типа работы
+ * и тренировок. Доменные параметры остаются прежними (миграция не нужна): вариант
+ * просто раскладывается в четыре значения профиля при сохранении.
+ */
+const ACTIVITY_COMBOS = [
+  { id: 'SEDENTARY', label: 'Сидячий: работа за столом, спорта нет', hint: 'Мало движения: офис, отсутствие регулярных тренировок.', activityLevel: 'SEDENTARY', jobActivity: 'SEDENTARY', trainingPerWeek: 0, trainingIntensity: 'LOW' },
+  { id: 'LIGHT', label: 'Лёгкий: прогулки или спорт 1–2 раза в неделю', hint: 'Умеренно подвижный режим: прогулки, редкие тренировки.', activityLevel: 'LIGHT', jobActivity: 'SEDENTARY', trainingPerWeek: 2, trainingIntensity: 'LOW' },
+  { id: 'MODERATE', label: 'Умеренный: спорт 3–5 раз в неделю', hint: 'Регулярный спорт несколько раз в неделю.', activityLevel: 'MODERATE', jobActivity: 'SEDENTARY', trainingPerWeek: 4, trainingIntensity: 'MODERATE' },
+  { id: 'HIGH', label: 'Высокий: спорт 6–7 раз в неделю', hint: 'Частые интенсивные тренировки.', activityLevel: 'HIGH', jobActivity: 'SEDENTARY', trainingPerWeek: 6, trainingIntensity: 'HIGH' },
+  { id: 'ON_FEET', label: 'Работа на ногах, спорта нет', hint: 'Работа с движением: на ногах, физический труд без дополнительных тренировок.', activityLevel: 'LIGHT', jobActivity: 'PHYSICAL', trainingPerWeek: 0, trainingIntensity: 'LOW' },
+  { id: 'SPORT_AND_WORK', label: 'Спорт + активная работа', hint: 'Физическая работа плюс регулярные тренировки.', activityLevel: 'MODERATE', jobActivity: 'MIXED', trainingPerWeek: 5, trainingIntensity: 'MODERATE' },
+] as const;
+
+type ActivityProfileShape = { activityLevel: string; jobActivity: string; trainingPerWeek: number; trainingIntensity: string } | null;
+
+/** Обратное отображение сохранённого профиля в комбинацию: точная, затем по уровню. */
+function comboForProfile(profile: ActivityProfileShape): string {
+  if (!profile) return 'LIGHT';
+  const exact = ACTIVITY_COMBOS.find(
+    (combo) =>
+      combo.activityLevel === profile.activityLevel &&
+      combo.jobActivity === profile.jobActivity &&
+      combo.trainingPerWeek === profile.trainingPerWeek &&
+      combo.trainingIntensity === profile.trainingIntensity,
+  );
+  if (exact) return exact.id;
+  const byLevel = ACTIVITY_COMBOS.find((combo) => combo.activityLevel === profile.activityLevel);
+  return byLevel?.id ?? 'LIGHT';
+}
 
 export function ProfileStep({
   data,
@@ -43,10 +60,8 @@ export function ProfileStep({
   const [sex, setSex] = useState(profile?.sex ?? '');
   const [heightCm, setHeightCm] = useState(profile?.heightCm !== null && profile?.heightCm !== undefined ? String(profile.heightCm) : '');
   const [weightKg, setWeightKg] = useState(profile?.weightKg !== null && profile?.weightKg !== undefined ? String(profile.weightKg) : '');
-  const [activityLevel, setActivityLevel] = useState(profile?.activityLevel ?? '');
-  const [jobActivity, setJobActivity] = useState(profile?.jobActivity ?? '');
-  const [trainingPerWeek, setTrainingPerWeek] = useState(String(profile?.trainingPerWeek ?? 0));
-  const [trainingIntensity, setTrainingIntensity] = useState(profile?.trainingIntensity ?? '');
+  const [activityCombo, setActivityCombo] = useState<string>(() => comboForProfile(profile));
+  const combo = ACTIVITY_COMBOS.find((item) => item.id === activityCombo) ?? ACTIVITY_COMBOS[0];
   const [isPregnantOrLactating, setIsPregnantOrLactating] = useState(profile?.isPregnantOrLactating ?? false);
   const [hasChronicDisease, setHasChronicDisease] = useState(profile?.hasChronicDisease ?? false);
   const [hasEatingDisorderHistory, setHasEatingDisorderHistory] = useState(profile?.hasEatingDisorderHistory ?? false);
@@ -65,10 +80,10 @@ export function ProfileStep({
       sex: sex as OnboardingProfileInput['sex'],
       heightCm: parseNumber(heightCm),
       weightKg: parseNumber(weightKg),
-      activityLevel: (activityLevel || data.enums.activityLevels[0] || 'LIGHT') as OnboardingProfileInput['activityLevel'],
-      jobActivity: (jobActivity || data.enums.jobActivities[0] || 'SEDENTARY') as OnboardingProfileInput['jobActivity'],
-      trainingPerWeek: parseNumber(trainingPerWeek) ?? 0,
-      trainingIntensity: (trainingIntensity || data.enums.trainingIntensities[0] || 'LOW') as OnboardingProfileInput['trainingIntensity'],
+      activityLevel: combo.activityLevel as OnboardingProfileInput['activityLevel'],
+      jobActivity: combo.jobActivity as OnboardingProfileInput['jobActivity'],
+      trainingPerWeek: combo.trainingPerWeek,
+      trainingIntensity: combo.trainingIntensity as OnboardingProfileInput['trainingIntensity'],
       isPregnantOrLactating,
       hasChronicDisease,
       hasEatingDisorderHistory,
@@ -158,35 +173,15 @@ export function ProfileStep({
             step={0.1}
             hint={`Диапазон ${SAFETY_LIMITS.profileWeightMinKg}–${SAFETY_LIMITS.profileWeightMaxKg}`}
           />
-          <Field label="Бытовая активность">
-            <Select value={activityLevel} onChange={(event) => setActivityLevel(event.target.value)}>
-              {data.enums.activityLevels.map((value) => (
-                <option key={value} value={value}>
-                  {labelOf('activityLevel', value)}
+          <Field label="Активность" hint="Одно поле вместо четырёх: уровень, работа и тренировки собраны в готовые комбинации.">
+            <Select value={activityCombo} onChange={(event) => setActivityCombo(event.target.value)}>
+              {ACTIVITY_COMBOS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
                 </option>
               ))}
             </Select>
-            {activityLevel ? <p className="mt-1 text-xs text-slate-500">{ACTIVITY_HINTS[activityLevel]}</p> : null}
-          </Field>
-          <Field label="Активность на работе">
-            <Select value={jobActivity} onChange={(event) => setJobActivity(event.target.value)}>
-              {data.enums.jobActivities.map((value) => (
-                <option key={value} value={value}>
-                  {labelOf('jobActivity', value)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <NumberField label="Тренировок в неделю" value={trainingPerWeek} onChange={setTrainingPerWeek} min={0} max={21} />
-          <Field label="Интенсивность тренировок">
-            <Select value={trainingIntensity} onChange={(event) => setTrainingIntensity(event.target.value)}>
-              {data.enums.trainingIntensities.map((value) => (
-                <option key={value} value={value}>
-                  {labelOf('trainingIntensity', value)}
-                </option>
-              ))}
-            </Select>
-            {trainingIntensity ? <p className="mt-1 text-xs text-slate-500">{TRAINING_HINTS[trainingIntensity]}</p> : null}
+            <p className="mt-1 text-xs text-slate-500">{combo.hint}</p>
           </Field>
         </div>
 

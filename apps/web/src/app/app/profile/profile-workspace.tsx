@@ -8,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type PreferencesDto, type UserSnapshotDto } from '@nutriweek/api-client';
 
 import { Alert, ApiErrorNotice, Badge, Button, Card, EmptyState, Field, PageHeader, Spinner, Stat, TextInput } from '../../../components/ui';
+import { CityCombobox } from '../../../components/city-combobox';
 import { getApi } from '../../../lib/client-api';
 import { queryKeys } from '../../../lib/query-keys';
 import { formatDateTimeRu, formatRubles } from '../../../lib/format';
@@ -292,8 +293,8 @@ function BudgetCard({
         <Field label="Недельный бюджет, ₽" hint={`Текущий бюджет: ${formatRubles(preferences.weeklyBudgetKopecks)}.`}>
           <TextInput type="number" min={0} step={50} value={budgetRub} onChange={(event) => setBudgetRub(event.target.value)} />
         </Field>
-        <Field label="Город" hint="Минимум 2 символа.">
-          <TextInput value={city} onChange={(event) => setCity(event.target.value)} placeholder="Например, Барнаул" />
+        <Field label="Город" hint="Минимум 2 символа; подсказки — геокодер или города каталога магазинов.">
+          <CityCombobox value={city} onChange={setCity} />
         </Field>
       </div>
 

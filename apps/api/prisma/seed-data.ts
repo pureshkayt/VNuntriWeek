@@ -830,8 +830,7 @@ export const equipment: EquipmentSeed[] = [
   { code: 'pot_3l', nameRu: 'Кастрюля 3 л' },
   { code: 'baking_dish', nameRu: 'Форма для запекания' },
   { code: 'oven', nameRu: 'Духовка' },
-  { code: 'multicooker', nameRu: 'Мультиварка' },
-  { code: 'knife', nameRu: 'Нож' },
+    { code: 'knife', nameRu: 'Нож' },
   { code: 'cutting_board', nameRu: 'Разделочная доска' },
   { code: 'mixing_bowl', nameRu: 'Миска для смешивания' },
   { code: 'colander', nameRu: 'Дуршлаг' },
@@ -839,9 +838,6 @@ export const equipment: EquipmentSeed[] = [
   { code: 'grater', nameRu: 'Тёрка' },
   { code: 'peeler', nameRu: 'Овощечистка' },
   { code: 'measuring_cup', nameRu: 'Мерный стакан' },
-  { code: 'kitchen_scale', nameRu: 'Кухонные весы' },
-  { code: 'steam_basket', nameRu: 'Паровая корзина' },
-  { code: 'pan_fry_pan', nameRu: 'Сковорода-гриль' },
 ];
 
 // ───────────────────────────────Рецепты (33)────────────────────────
@@ -1504,7 +1500,7 @@ export const recipes: RecipeSeed[] = [
       { textRu: 'Хлеб подсушить в течение 3 минут.', minutes: 3 },
       { textRu: 'Намазать арахисовой пастой, выложить нарезанный банан.', minutes: 4 },
     ],
-    tags: ['vegan', 'vegetarian', 'quick'], equipment: ['pan_fry_pan', 'knife'],
+    tags: ['vegan', 'vegetarian', 'quick'], equipment: ['skillet', 'knife'],
   },
   {
     slug: 'apple-cottage-dessert', titleRu: 'Запечённое яблоко с творогом',
