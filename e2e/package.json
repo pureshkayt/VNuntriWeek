@@ -1,0 +1,16 @@
+﻿{
+  "name": "@nutriweek/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "E2E-тесты NutriWeek (Playwright) против запущенных веб- и API-процессов",
+  "scripts": {
+    "test": "playwright test",
+    "install:browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^24.3.0",
+    "typescript": "^6.0.3"
+  }
+}

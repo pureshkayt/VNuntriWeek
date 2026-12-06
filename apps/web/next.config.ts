@@ -14,6 +14,10 @@ const API_ORIGIN = process.env.API_ORIGIN ?? 'http://127.0.0.1:3001';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Next.js 16 блокирует dev-ресурсы (HMR и связанные с гидрацией чанки) для хостов,
+  // которых нет в allow-списке: без этого браузер по http://127.0.0.1:3000 получал
+  // SSR-HTML без живого React (формы не отправлялись). Только для development-режима.
+  allowedDevOrigins: ['127.0.0.1', 'localhost'],
   // Пакеты монорепо отдают TypeScript-исходники (exports.types -> src), их JS компилирует SWC Next.
   transpilePackages: ['@nutriweek/api-client', '@nutriweek/shared'],
   async rewrites() {

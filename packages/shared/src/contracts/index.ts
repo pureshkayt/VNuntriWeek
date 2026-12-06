@@ -286,6 +286,27 @@ export const replaceListItemProductSchema = z.object({
 
 // ───────────────────── Каталог и администрирование ─────────────────────
 
+/**
+ * Схема читается в двух контекстах: как ZodValidationPipe для query-параметров
+ * (Express отдаёт их СТРОКАМИ) и как прямой parse в тестах/коде (native-значения).
+ * Поэтому каждое числовое/булево поле принимает оба варианта: native value ИЛИ
+ * query-строку с явной проверкой формата (молчаливое приведение мусора к 0 запрещено).
+ */
+const queryableInt = (min: number, max: number) =>
+  z.union([
+    z.number().int().min(min).max(max),
+    z
+      .string()
+      .regex(/^\d+$/, 'Ожидается целое число')
+      .transform((value) => Number.parseInt(value, 10))
+      .refine((value) => value >= min && value <= max, `Диапазон ${min}–${max}`),
+  ]);
+
+const queryableBool = z.union([
+  z.boolean(),
+  z.enum(['true', 'false', '1', '0']).transform((value) => value === 'true' || value === '1'),
+]);
+
 export const recipeSearchSchema = z.object({
   q: z.string().max(120).optional(),
   category: z.enum([
@@ -301,12 +322,12 @@ export const recipeSearchSchema = z.object({
   ]).optional(),
   cuisine: z.array(z.enum(CUISINES)).max(6).optional(),
   tags: z.array(z.string().min(2).max(40)).max(10).optional(),
-  maxCookMinutes: z.number().int().min(5).max(600).optional(),
+  maxCookMinutes: queryableInt(5, 600).optional(),
   difficulties: z.array(z.enum(DIFFICULTIES)).max(3).optional(),
-  vegetarianOnly: z.boolean().optional(),
-  veganOnly: z.boolean().optional(),
-  page: z.number().int().min(1).max(10_000).default(1),
-  pageSize: z.number().int().min(1).max(100).default(24),
+  vegetarianOnly: queryableBool.optional(),
+  veganOnly: queryableBool.optional(),
+  page: queryableInt(1, 10_000).default(1),
+  pageSize: queryableInt(1, 100).default(24),
 });
 export type RecipeSearchInput = z.infer<typeof recipeSearchSchema>;
 

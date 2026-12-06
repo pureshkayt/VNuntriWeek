@@ -1238,16 +1238,16 @@ export const recipes: RecipeSeed[] = [
     category: 'MAIN', cuisine: 'ближневосточная', servingsDefault: 2, cookMinutes: 35, prepMinutes: 10,
     difficulty: 'EASY', isVegetarian: true, isVegan: true,
     ingredients: [
-      { ingredientCode: 'lentils_green', unitCode: 'g', quantity: 90, isMain: true, substituteGroup: 'protein' },
-      { ingredientCode: 'rice_brown', unitCode: 'g', quantity: 80, isMain: true, substituteGroup: 'grain' },
-      { ingredientCode: 'carrot', unitCode: 'g', quantity: 55 },
-      { ingredientCode: 'onion', unitCode: 'g', quantity: 40 },
-      { ingredientCode: 'tomato_paste', unitCode: 'g', quantity: 15 },
-      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 7 },
+      { ingredientCode: 'lentils_green', unitCode: 'g', quantity: 170, isMain: true, substituteGroup: 'protein' },
+      { ingredientCode: 'rice_brown', unitCode: 'g', quantity: 150, isMain: true, substituteGroup: 'grain' },
+      { ingredientCode: 'carrot', unitCode: 'g', quantity: 80 },
+      { ingredientCode: 'onion', unitCode: 'g', quantity: 60 },
+      { ingredientCode: 'tomato_paste', unitCode: 'g', quantity: 25 },
+      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 18 },
       { ingredientCode: 'garlic', unitCode: 'clove', quantity: 0.25, isOptional: true },
       { ingredientCode: 'salt_table', unitCode: 'g', quantity: 1 },
-      // Вода для варки чечевицы и бурого риса (~2 объёма на 170 г крупы/бобовых).
-      { ingredientCode: 'water', unitCode: 'ml', quantity: 340 },
+      // Вода для варки чечевицы и бурого риса (~2 объёма на 320 г крупы/бобовых).
+      { ingredientCode: 'water', unitCode: 'ml', quantity: 640 },
     ],
     steps: [
       { textRu: 'Чечевицу варить 20 минут в подсоленной воде.', minutes: 22 },
@@ -1262,17 +1262,17 @@ export const recipes: RecipeSeed[] = [
     category: 'MAIN', cuisine: 'средиземноморская', servingsDefault: 2, cookMinutes: 50, prepMinutes: 15,
     difficulty: 'MEDIUM', isVegetarian: true, isVegan: true,
     ingredients: [
-      { ingredientCode: 'chickpeas_dry', unitCode: 'g', quantity: 80, isMain: true, substituteGroup: 'protein' },
-      { ingredientCode: 'rice_brown', unitCode: 'g', quantity: 75, isMain: true, substituteGroup: 'grain' },
-      { ingredientCode: 'zucchini', unitCode: 'g', quantity: 90 },
-      { ingredientCode: 'carrot', unitCode: 'g', quantity: 50 },
-      { ingredientCode: 'onion', unitCode: 'g', quantity: 35 },
-      { ingredientCode: 'tomato_paste', unitCode: 'g', quantity: 15 },
-      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 7 },
+      { ingredientCode: 'chickpeas_dry', unitCode: 'g', quantity: 150, isMain: true, substituteGroup: 'protein' },
+      { ingredientCode: 'rice_brown', unitCode: 'g', quantity: 140, isMain: true, substituteGroup: 'grain' },
+      { ingredientCode: 'zucchini', unitCode: 'g', quantity: 120 },
+      { ingredientCode: 'carrot', unitCode: 'g', quantity: 70 },
+      { ingredientCode: 'onion', unitCode: 'g', quantity: 50 },
+      { ingredientCode: 'tomato_paste', unitCode: 'g', quantity: 25 },
+      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 20 },
       { ingredientCode: 'dried_herb_mix', unitCode: 'g', quantity: 1 },
       { ingredientCode: 'salt_table', unitCode: 'g', quantity: 1.2 },
-      // Вода для варки нута и бурого риса (~2 объёма на 155 г крупы/бобовых).
-      { ingredientCode: 'water', unitCode: 'ml', quantity: 310 },
+      // Вода для варки нута и бурого риса (~2 объёма на 290 г крупы/бобовых).
+      { ingredientCode: 'water', unitCode: 'ml', quantity: 580 },
     ],
     steps: [
       { textRu: 'Нут замочить на ночь и варить 35 минут до мягкости.', minutes: 38 },
@@ -1288,16 +1288,16 @@ export const recipes: RecipeSeed[] = [
     category: 'MAIN', cuisine: 'кавказская', servingsDefault: 2, cookMinutes: 45, prepMinutes: 20,
     difficulty: 'MEDIUM', isVegetarian: true, isVegan: true,
     ingredients: [
-      { ingredientCode: 'eggplant', unitCode: 'g', quantity: 150, isMain: true },
-      { ingredientCode: 'zucchini', unitCode: 'g', quantity: 130, isMain: true },
+      { ingredientCode: 'eggplant', unitCode: 'g', quantity: 300, isMain: true },
+      { ingredientCode: 'zucchini', unitCode: 'g', quantity: 250, isMain: true },
       // Овощное рагу без зерна: калорийность догоняется картофелем и маслом.
-      { ingredientCode: 'potato', unitCode: 'g', quantity: 240 },
-      { ingredientCode: 'tomato', unitCode: 'g', quantity: 100 },
-      { ingredientCode: 'onion', unitCode: 'g', quantity: 35 },
+      { ingredientCode: 'potato', unitCode: 'g', quantity: 450 },
+      { ingredientCode: 'tomato', unitCode: 'g', quantity: 160 },
+      { ingredientCode: 'onion', unitCode: 'g', quantity: 70 },
       { ingredientCode: 'garlic', unitCode: 'clove', quantity: 0.25, isOptional: true },
       // Овощи обжариваются и тушатся на масле — по шагам рецепта его нужно
-      // заметно больше, чем "кухонные" 9 мл на порцию.
-      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 25 },
+      // заметно больше, чем "кухонные" 9 мл на порцию (~30 мл на порцию).
+      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 65 },
       { ingredientCode: 'salt_table', unitCode: 'g', quantity: 1.2 },
       // Овощи тушатся под крышкой; вода, выделяющаяся из баклажана, кабачка и
       // помидора, остаётся в блюде — учитываем её как явный ингредиент.
@@ -1316,15 +1316,15 @@ export const recipes: RecipeSeed[] = [
     category: 'MAIN', cuisine: 'итальянская', servingsDefault: 2, cookMinutes: 20, prepMinutes: 10,
     difficulty: 'MEDIUM', isVegetarian: false, isVegan: false,
     ingredients: [
-      { ingredientCode: 'shrimp', unitCode: 'g', quantity: 120, isMain: true, substituteGroup: 'protein' },
-      { ingredientCode: 'spaghetti_durum', unitCode: 'g', quantity: 110, isMain: true, substituteGroup: 'grain' },
-      { ingredientCode: 'tomato', unitCode: 'g', quantity: 120 },
+      { ingredientCode: 'shrimp', unitCode: 'g', quantity: 220, isMain: true, substituteGroup: 'protein' },
+      { ingredientCode: 'spaghetti_durum', unitCode: 'g', quantity: 210, isMain: true, substituteGroup: 'grain' },
+      { ingredientCode: 'tomato', unitCode: 'g', quantity: 200 },
       { ingredientCode: 'garlic', unitCode: 'clove', quantity: 0.33 },
-      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 15 },
+      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 25 },
       { ingredientCode: 'black_pepper', unitCode: 'g', quantity: 0.5 },
       { ingredientCode: 'salt_table', unitCode: 'g', quantity: 1 },
-      // Вода для варки спагетти al dente (~2 объёма на 100 г крупы).
-      { ingredientCode: 'water', unitCode: 'ml', quantity: 200 },
+      // Вода для варки спагетти al dente (~2 объёма на 210 г крупы).
+      { ingredientCode: 'water', unitCode: 'ml', quantity: 420 },
     ],
     steps: [
       { textRu: 'Спагетти отварить al dente в подсоленной воде 9 минут.', minutes: 10 },
@@ -1341,11 +1341,11 @@ export const recipes: RecipeSeed[] = [
     category: 'SALAD', cuisine: 'греческая', servingsDefault: 2, cookMinutes: 0, prepMinutes: 15,
     difficulty: 'EASY', isVegetarian: true, isVegan: false,
     ingredients: [
-      { ingredientCode: 'mozzarella', unitCode: 'g', quantity: 60, isMain: true, substituteGroup: 'protein' },
-      { ingredientCode: 'tomato', unitCode: 'g', quantity: 120, isMain: true },
-      { ingredientCode: 'cucumber', unitCode: 'g', quantity: 90 },
+      { ingredientCode: 'mozzarella', unitCode: 'g', quantity: 90, isMain: true, substituteGroup: 'protein' },
+      { ingredientCode: 'tomato', unitCode: 'g', quantity: 150, isMain: true },
+      { ingredientCode: 'cucumber', unitCode: 'g', quantity: 110 },
       { ingredientCode: 'onion', unitCode: 'g', quantity: 25, isOptional: true },
-      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 8 },
+      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 15 },
       { ingredientCode: 'salt_table', unitCode: 'g', quantity: 0.6 },
     ],
     steps: [
@@ -1360,15 +1360,15 @@ export const recipes: RecipeSeed[] = [
     category: 'SALAD', cuisine: 'домашняя', servingsDefault: 2, cookMinutes: 0, prepMinutes: 15,
     difficulty: 'EASY', isVegetarian: false, isVegan: false,
     ingredients: [
-      { ingredientCode: 'tuna_canned', unitCode: 'g', quantity: 100, isMain: true, substituteGroup: 'protein' },
-      { ingredientCode: 'beans_red_dry', unitCode: 'g', quantity: 55, isMain: true, note: 'вес сухого зерна; готового примерно вдвое больше' },
-      { ingredientCode: 'tomato', unitCode: 'g', quantity: 90 },
-      { ingredientCode: 'cucumber', unitCode: 'g', quantity: 70 },
-      { ingredientCode: 'leaf_lettuce', unitCode: 'g', quantity: 35 },
-      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 7 },
+      { ingredientCode: 'tuna_canned', unitCode: 'g', quantity: 140, isMain: true, substituteGroup: 'protein' },
+      { ingredientCode: 'beans_red_dry', unitCode: 'g', quantity: 80, isMain: true, note: 'вес сухого зерна; готового примерно вдвое больше' },
+      { ingredientCode: 'tomato', unitCode: 'g', quantity: 120 },
+      { ingredientCode: 'cucumber', unitCode: 'g', quantity: 90 },
+      { ingredientCode: 'leaf_lettuce', unitCode: 'g', quantity: 40 },
+      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 12 },
       { ingredientCode: 'salt_table', unitCode: 'g', quantity: 0.6 },
       // Фасоль варится в воде: сухое зерно набирает примерно двойной вес.
-      { ingredientCode: 'water', unitCode: 'ml', quantity: 55 },
+      { ingredientCode: 'water', unitCode: 'ml', quantity: 80 },
     ],
     steps: [
       { textRu: 'Фасоль замочить на ночь и отварить 60 минут до мягкости, остудить.', minutes: 70 },
@@ -1382,10 +1382,10 @@ export const recipes: RecipeSeed[] = [
     category: 'SALAD', cuisine: 'русская', servingsDefault: 2, cookMinutes: 0, prepMinutes: 20,
     difficulty: 'EASY', isVegetarian: true, isVegan: true,
     ingredients: [
-      { ingredientCode: 'cabbage', unitCode: 'g', quantity: 150, isMain: true },
-      { ingredientCode: 'beetroot', unitCode: 'g', quantity: 100, isMain: true },
-      { ingredientCode: 'carrot', unitCode: 'g', quantity: 55 },
-      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 18 },
+      { ingredientCode: 'cabbage', unitCode: 'g', quantity: 200, isMain: true },
+      { ingredientCode: 'beetroot', unitCode: 'g', quantity: 150, isMain: true },
+      { ingredientCode: 'carrot', unitCode: 'g', quantity: 80 },
+      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 30 },
       { ingredientCode: 'vinegar_table_9', unitCode: 'ml', quantity: 3, isOptional: true },
       { ingredientCode: 'salt_table', unitCode: 'g', quantity: 1 },
     ],
@@ -1402,16 +1402,16 @@ export const recipes: RecipeSeed[] = [
     category: 'SALAD', cuisine: 'русская', servingsDefault: 3, cookMinutes: 50, prepMinutes: 20,
     difficulty: 'EASY', isVegetarian: true, isVegan: true,
     ingredients: [
-      { ingredientCode: 'beetroot', unitCode: 'g', quantity: 100, isMain: true },
-      { ingredientCode: 'potato', unitCode: 'g', quantity: 110, isMain: true },
-      { ingredientCode: 'carrot', unitCode: 'g', quantity: 50 },
-      { ingredientCode: 'beans_red_dry', unitCode: 'g', quantity: 45, note: 'вес сухого зерна' },
-      { ingredientCode: 'sauerkraut', unitCode: 'g', quantity: 50 },
-      { ingredientCode: 'onion', unitCode: 'g', quantity: 25, isOptional: true },
-      { ingredientCode: 'oil_sunflower', unitCode: 'ml', quantity: 9 },
+      { ingredientCode: 'beetroot', unitCode: 'g', quantity: 150, isMain: true },
+      { ingredientCode: 'potato', unitCode: 'g', quantity: 180, isMain: true },
+      { ingredientCode: 'carrot', unitCode: 'g', quantity: 80 },
+      { ingredientCode: 'beans_red_dry', unitCode: 'g', quantity: 80, note: 'вес сухого зерна' },
+      { ingredientCode: 'sauerkraut', unitCode: 'g', quantity: 80 },
+      { ingredientCode: 'onion', unitCode: 'g', quantity: 35, isOptional: true },
+      { ingredientCode: 'oil_sunflower', unitCode: 'ml', quantity: 25 },
       { ingredientCode: 'salt_table', unitCode: 'g', quantity: 0.8 },
       // Фасоль варится в воде: сухое зерно набирает примерно двойной вес.
-      { ingredientCode: 'water', unitCode: 'ml', quantity: 45 },
+      { ingredientCode: 'water', unitCode: 'ml', quantity: 80 },
     ],
     steps: [
       { textRu: 'Свёклу, картофель и морковь отварить по отдельности и остудить.', minutes: 55 },
@@ -1426,10 +1426,10 @@ export const recipes: RecipeSeed[] = [
     category: 'SIDE', cuisine: 'европейская', servingsDefault: 1, cookMinutes: 12, prepMinutes: 8,
     difficulty: 'EASY', isVegetarian: true, isVegan: true,
     ingredients: [
-      { ingredientCode: 'broccoli', unitCode: 'g', quantity: 200, isMain: true },
+      { ingredientCode: 'broccoli', unitCode: 'g', quantity: 250, isMain: true },
       { ingredientCode: 'garlic', unitCode: 'clove', quantity: 0.33 },
-      // Брокколи обжаривается на масле — по шагам рецепта нужно ~1 ст. л. на порцию.
-      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 15 },
+      // Брокколи обжаривается на масле — по шагам рецепта нужно ~1.5 ст. л. на порцию.
+      { ingredientCode: 'oil_olive', unitCode: 'ml', quantity: 22 },
       { ingredientCode: 'black_pepper', unitCode: 'g', quantity: 0.4 },
       { ingredientCode: 'salt_table', unitCode: 'g', quantity: 0.7 },
     ],
@@ -1445,8 +1445,8 @@ export const recipes: RecipeSeed[] = [
     category: 'SIDE', cuisine: 'домашняя', servingsDefault: 2, cookMinutes: 40, prepMinutes: 15,
     difficulty: 'EASY', isVegetarian: true, isVegan: true,
     ingredients: [
-      { ingredientCode: 'potato', unitCode: 'g', quantity: 300, isMain: true },
-      { ingredientCode: 'oil_sunflower', unitCode: 'ml', quantity: 15 },
+      { ingredientCode: 'potato', unitCode: 'g', quantity: 400, isMain: true },
+      { ingredientCode: 'oil_sunflower', unitCode: 'ml', quantity: 25 },
       { ingredientCode: 'dried_herb_mix', unitCode: 'g', quantity: 1.5 },
       { ingredientCode: 'black_pepper', unitCode: 'g', quantity: 0.5 },
       { ingredientCode: 'salt_table', unitCode: 'g', quantity: 1.5 },
@@ -1466,9 +1466,9 @@ export const recipes: RecipeSeed[] = [
     category: 'SNACK', cuisine: 'домашняя', servingsDefault: 2, cookMinutes: 0, prepMinutes: 5,
     difficulty: 'EASY', isVegetarian: true, isVegan: false,
     ingredients: [
-      { ingredientCode: 'cottage_5', unitCode: 'g', quantity: 180, isMain: true, substituteGroup: 'protein' },
-      { ingredientCode: 'raisins', unitCode: 'g', quantity: 25 },
-      { ingredientCode: 'apple', unitCode: 'g', quantity: 100, isOptional: true },
+      { ingredientCode: 'cottage_5', unitCode: 'g', quantity: 260, isMain: true, substituteGroup: 'protein' },
+      { ingredientCode: 'raisins', unitCode: 'g', quantity: 45 },
+      { ingredientCode: 'apple', unitCode: 'g', quantity: 120, isOptional: true },
     ],
     steps: [
       { textRu: 'Творог выложить в миску, добавить изюм и нарезанное яблоко.', minutes: 5 },
@@ -1481,9 +1481,9 @@ export const recipes: RecipeSeed[] = [
     category: 'SNACK', cuisine: 'домашняя', servingsDefault: 2, cookMinutes: 0, prepMinutes: 5,
     difficulty: 'EASY', isVegetarian: true, isVegan: false,
     ingredients: [
-      { ingredientCode: 'yogurt_natural_2', unitCode: 'g', quantity: 170, isMain: true, substituteGroup: 'protein' },
-      { ingredientCode: 'apple', unitCode: 'g', quantity: 110 },
-      { ingredientCode: 'sunflower_seeds', unitCode: 'g', quantity: 30 },
+      { ingredientCode: 'yogurt_natural_2', unitCode: 'g', quantity: 200, isMain: true, substituteGroup: 'protein' },
+      { ingredientCode: 'apple', unitCode: 'g', quantity: 150 },
+      { ingredientCode: 'sunflower_seeds', unitCode: 'g', quantity: 55 },
     ],
     steps: [
       { textRu: 'Яблоко нарезать кубиком, смешать с йогуртом и семечками.', minutes: 5 },
@@ -1496,9 +1496,9 @@ export const recipes: RecipeSeed[] = [
     category: 'SNACK', cuisine: 'домашняя', servingsDefault: 2, cookMinutes: 3, prepMinutes: 5,
     difficulty: 'EASY', isVegetarian: true, isVegan: true,
     ingredients: [
-      { ingredientCode: 'bread_wholegrain', unitCode: 'g', quantity: 70, isMain: true },
-      { ingredientCode: 'peanut_butter', unitCode: 'g', quantity: 30, isMain: true },
-      { ingredientCode: 'banana', unitCode: 'g', quantity: 100 },
+      { ingredientCode: 'bread_wholegrain', unitCode: 'g', quantity: 100, isMain: true },
+      { ingredientCode: 'peanut_butter', unitCode: 'g', quantity: 50, isMain: true },
+      { ingredientCode: 'banana', unitCode: 'g', quantity: 120 },
     ],
     steps: [
       { textRu: 'Хлеб подсушить в течение 3 минут.', minutes: 3 },
@@ -1512,10 +1512,10 @@ export const recipes: RecipeSeed[] = [
     category: 'DESSERT', cuisine: 'домашняя', servingsDefault: 3, cookMinutes: 25, prepMinutes: 10,
     difficulty: 'EASY', isVegetarian: true, isVegan: false,
     ingredients: [
-      { ingredientCode: 'apple', unitCode: 'g', quantity: 200, isMain: true },
-      { ingredientCode: 'cottage_9', unitCode: 'g', quantity: 150, isMain: true, substituteGroup: 'protein' },
-      { ingredientCode: 'honey', unitCode: 'g', quantity: 30, isOptional: true },
-      { ingredientCode: 'raisins', unitCode: 'g', quantity: 25, isOptional: true },
+      { ingredientCode: 'apple', unitCode: 'g', quantity: 300, isMain: true },
+      { ingredientCode: 'cottage_9', unitCode: 'g', quantity: 240, isMain: true, substituteGroup: 'protein' },
+      { ingredientCode: 'honey', unitCode: 'g', quantity: 45, isOptional: true },
+      { ingredientCode: 'raisins', unitCode: 'g', quantity: 40, isOptional: true },
     ],
     steps: [
       { textRu: 'У яблок вырезать сердцевину.', minutes: 6 },
@@ -1530,11 +1530,11 @@ export const recipes: RecipeSeed[] = [
     category: 'DESSERT', cuisine: 'домашняя', servingsDefault: 3, cookMinutes: 10, prepMinutes: 20,
     difficulty: 'MEDIUM', isVegetarian: true, isVegan: false,
     ingredients: [
-      { ingredientCode: 'cottage_5', unitCode: 'g', quantity: 160, isMain: true, substituteGroup: 'protein' },
-      { ingredientCode: 'milk_25', unitCode: 'ml', quantity: 100 },
-      { ingredientCode: 'cocoa_powder', unitCode: 'g', quantity: 12 },
-      { ingredientCode: 'sugar_white', unitCode: 'g', quantity: 25, isOptional: true },
-      { ingredientCode: 'gelatin', unitCode: 'g', quantity: 4 },
+      { ingredientCode: 'cottage_5', unitCode: 'g', quantity: 300, isMain: true, substituteGroup: 'protein' },
+      { ingredientCode: 'milk_25', unitCode: 'ml', quantity: 200 },
+      { ingredientCode: 'cocoa_powder', unitCode: 'g', quantity: 20 },
+      { ingredientCode: 'sugar_white', unitCode: 'g', quantity: 45, isOptional: true },
+      { ingredientCode: 'gelatin', unitCode: 'g', quantity: 6 },
       // Желатин замачивается в 30 мл молока и разводится оставшимся молоком;
       // по шагам рецепта на форму уходит ещё ~120 мл жидкости.
       { ingredientCode: 'water', unitCode: 'ml', quantity: 120 },

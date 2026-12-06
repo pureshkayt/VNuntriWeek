@@ -2,11 +2,11 @@ import Link from 'next/link';
 
 import { ApiError, type PlanViewDto, type ShoppingListSummaryDto } from '@nutriweek/api-client';
 
-import { DemoCatalogBadge, OptimalityNotice, WarningsList } from '../../../components/data-honesty';
-import { Alert, ApiErrorNotice, Badge, Card, EmptyState, PageHeader, Stat } from '../../../components/ui';
-import { createServerApi } from '../../../lib/server-api';
-import { getServerSession } from '../../../lib/session';
-import { formatDateRu, formatKcal, formatPercent, formatRubles, numberOrDash } from '../../../lib/format';
+import { DemoCatalogBadge, OptimalityNotice, WarningsList } from '../../components/data-honesty';
+import { Alert, ApiErrorNotice, Badge, Card, EmptyState, PageHeader, Stat } from '../../components/ui';
+import { createServerApi } from '../../lib/server-api';
+import { getServerSession } from '../../lib/session';
+import { formatDateRu, formatKcal, formatPercent, formatRubles, numberOrDash } from '../../lib/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +22,7 @@ async function tryLoad<T>(label: string, run: () => Promise<T>): Promise<{ value
   }
 }
 
+/** Обзор приложения: URL `/app` (вход через login ведёт именно сюда). */
 export default async function AppOverviewPage() {
   const { user } = await getServerSession();
   if (!user) return null; // layout уже редиректит на /login
@@ -53,7 +54,7 @@ export default async function AppOverviewPage() {
             ))}
           </ul>
           <p>
-            <Link className="font-medium text-teal-800 underline" href="/app/settings">
+            <Link className="font-medium text-teal-800 underline" href="/app/profile">
               Дополнить профиль и настройки
             </Link>
           </p>
@@ -140,9 +141,9 @@ export default async function AppOverviewPage() {
             <OptimalityNotice optimalGuaranteed={plan.value.optimalGuaranteed} />
             <div className="flex flex-wrap gap-2">
               <Link className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium" href="/app/basket">
-                Пересчитать корзину
+                Корзина
               </Link>
-              <Link className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium" href="/app/shopping">
+              <Link className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium" href="/app/shopping-list">
                 Список покупок
               </Link>
             </div>
@@ -155,7 +156,7 @@ export default async function AppOverviewPage() {
           <ul className="space-y-2 text-sm">
             {lists.value.map((list) => (
               <li key={list.id} className="flex flex-wrap items-center gap-2">
-                <Link className="font-medium text-teal-800 underline" href={`/app/shopping?list=${encodeURIComponent(list.id)}`}>
+                <Link className="font-medium text-teal-800 underline" href={`/app/shopping-list?list=${encodeURIComponent(list.id)}`}>
                   {formatDateRu(list.createdAt)}
                 </Link>
                 <span>

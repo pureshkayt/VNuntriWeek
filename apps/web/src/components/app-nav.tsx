@@ -9,10 +9,9 @@ const LINKS = [
   { href: '/app', label: 'Обзор' },
   { href: '/app/plan', label: 'План' },
   { href: '/app/basket', label: 'Корзина' },
-  { href: '/app/shopping', label: 'Список покупок' },
+  { href: '/app/shopping-list', label: 'Список покупок' },
   { href: '/app/recipes', label: 'Блюда' },
-  { href: '/app/pantry', label: 'Кладовка' },
-  { href: '/app/settings', label: 'Профиль и настройки' },
+  { href: '/app/profile', label: 'Профиль и настройки' },
 ] as const;
 
 export function AppNav({ user }: { user: SessionUserDto }) {

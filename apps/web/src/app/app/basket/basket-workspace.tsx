@@ -67,7 +67,7 @@ export function BasketWorkspace() {
         <EmptyState title="Активного плана нет">
           <p>
             Корзина считается по рациону. Сначала соберите план на странице{' '}
-            <Link className="font-medium text-teal-800 underline" href="/plan">
+            <Link className="font-medium text-teal-800 underline" href="/app/plan">
               «План»
             </Link>
             .
@@ -164,7 +164,7 @@ function BasketView({ basket }: { basket: BasketViewDto }) {
 
         {basket.shoppingListId ? (
           <p className="text-sm">
-            <Link className="font-medium text-teal-800 underline" href={`/shopping-list?list=${encodeURIComponent(basket.shoppingListId)}`}>
+            <Link className="font-medium text-teal-800 underline" href={`/app/shopping-list?list=${encodeURIComponent(basket.shoppingListId)}`}>
               Открыть связанный список покупок
             </Link>
           </p>

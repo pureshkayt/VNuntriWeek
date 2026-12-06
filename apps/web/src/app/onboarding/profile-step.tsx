@@ -99,7 +99,17 @@ export function ProfileStep({
   });
 
   const lastError = previewMutation.error ?? saveMutation.error;
-  const blockedReasons = isApiError(lastError) ? lastError.blockedReasons : [];
+  // POST /nutrition/preview — публичный калькулятор: при allowed:false он отвечает 200 с
+  // blockedReasons В ТЕЛЕ (не ошибкой), поэтому причины блокировки берём из ответа превью,
+  // а не только из lastError. Иначе при блокировке пользователь не видел бы ни числа, ни причины.
+  const previewBlockedReasons =
+    preview && !preview.allowed && Array.isArray(preview.blockedReasons) ? preview.blockedReasons : [];
+  const blockedReasons =
+    previewBlockedReasons.length > 0
+      ? previewBlockedReasons
+      : isApiError(lastError)
+        ? lastError.blockedReasons
+        : [];
 
   return (
     <div className="space-y-4">
