@@ -204,7 +204,9 @@ function CityCombobox({ value, onChange }: { value: string; onChange: (next: str
   const suggestions = useQuery({
     queryKey: ['city-suggestions', query],
     queryFn: () => getApi().reference.geoSuggest(query.trim()),
-    enabled: query.trim().length >= 2,
+    // Подсказки нужны только пока пользователь печатает новое значение: при уже
+    // выбранном городе (открытый скрытый шаг) запрос не улетает.
+    enabled: query.trim().length >= 2 && query.trim() !== value.trim(),
     retry: false,
   });
   const items = suggestions.data?.suggestions ?? [];

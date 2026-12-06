@@ -60,6 +60,10 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
     return () => window.removeEventListener('beforeunload', handler);
   }, [savedSteps, maxVisited]);
 
+  // Свайпы влево/вправо листают шаги мастера на телефоне (горизонтальный жест > 60px).
+  // Ref объявляется ДО раннего возврата: число хуков не должно зависеть от загрузки данных.
+  const touchStartX = useRef<number | null>(null);
+
   const data: WizardData | null =
     enums.data && allergens.data && restrictionRefs.data && equipment.data && retailers.data && me.data
       ? {
@@ -89,9 +93,6 @@ export function OnboardingWizard({ initialSnapshot }: { initialSnapshot: UserSna
   const goBack = () => setStep((current) => Math.max(current - 1, 0));
 
   const stepProps = { data, saved, goNext, goBack };
-
-  // Свайпы влево/вправо листают шаги мастера на телефоне (горизонтальный жест > 60px).
-  const touchStartX = useRef<number | null>(null);
 
   return (
     <div
