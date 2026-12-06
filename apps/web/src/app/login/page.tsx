@@ -35,7 +35,7 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto max-w-md px-4 py-10">
-      <PageHeader title="Вход" subtitle="Сессия живёт в cookie; CSRF-токен сервер выдаёт вместе с нею." />
+      <PageHeader title="Вход" subtitle="Рацион, нормы и настройки привязаны к аккаунту: войдите, чтобы продолжить с того же места." />
       <Card>
         <form className="space-y-3" onSubmit={onSubmit}>
           {error ? <ApiErrorNotice error={error} /> : null}
